@@ -1,10 +1,10 @@
 import {
   Ban,
   CalendarOff,
+  CheckCheck,
   CheckCircle2,
   Clock,
   Coffee,
-  Sparkles,
   UserX,
   Wrench,
   XCircle,
@@ -18,27 +18,27 @@ const STATUS_META: Record<
 > = {
   PENDING: {
     label: "Pending",
-    className: "bg-amber-50 text-amber-900 border-amber-300",
+    className: "bg-[#FDF4E3] text-[#6E4511] border-[#EAD09E]",
     Icon: Clock,
   },
   CONFIRMED: {
     label: "Confirmed",
-    className: "bg-emerald-50 text-emerald-900 border-emerald-300",
+    className: "bg-[#E6F4F1] text-[#0D4F49] border-[#B4DCD4]",
     Icon: CheckCircle2,
   },
   COMPLETED: {
     label: "Completed",
-    className: "bg-slate-100 text-slate-800 border-slate-300",
-    Icon: Sparkles,
+    className: "bg-[#EFECE6] text-[#3E3B36] border-[#D8D2C7]",
+    Icon: CheckCheck,
   },
   NO_SHOW: {
     label: "No-show",
-    className: "bg-rose-50 text-rose-900 border-rose-300",
+    className: "bg-[#FCECEF] text-[#8C1D30] border-[#F0BFC8]",
     Icon: UserX,
   },
   CANCELLED: {
     label: "Cancelled",
-    className: "bg-slate-100 text-slate-600 border-slate-300",
+    className: "bg-[#F2EFE9] text-[#57534C] border-[#DDD7CC]",
     Icon: XCircle,
   },
 };
@@ -72,22 +72,22 @@ const TIME_BLOCK_META: Record<
 > = {
   BREAK: {
     label: "Break",
-    className: "bg-sky-50 text-sky-900 border-sky-300",
+    className: "bg-[#EEF4F7] text-[#1E495C] border-[#C6DCE6]",
     Icon: Coffee,
   },
   CHAIR_MAINTENANCE: {
     label: "Chair maintenance",
-    className: "bg-orange-50 text-orange-900 border-orange-300",
+    className: "bg-[#FDF1E8] text-[#7A3D12] border-[#EDCCA9]",
     Icon: Wrench,
   },
   HOLIDAY: {
     label: "Holiday",
-    className: "bg-purple-50 text-purple-900 border-purple-300",
+    className: "bg-[#F4EFF8] text-[#4C2D6B] border-[#D7C6E6]",
     Icon: CalendarOff,
   },
   OTHER: {
     label: "Other block",
-    className: "bg-slate-100 text-slate-800 border-slate-300",
+    className: "bg-[#EFECE6] text-[#3E3B36] border-[#D8D2C7]",
     Icon: Ban,
   },
 };

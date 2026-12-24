@@ -46,15 +46,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={item.id}
             className={cn(
-              "pointer-events-auto flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm shadow-lg",
-              item.variant === "success" && "border-emerald-200 bg-emerald-50 text-emerald-950",
-              item.variant === "error" && "border-rose-200 bg-rose-50 text-rose-950",
-              item.variant === "info" && "border-slate-200 bg-white text-slate-900"
+              "pointer-events-auto flex items-start gap-2.5 rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-paper-md",
+              item.variant === "success" && "border-[#B4DCD4]",
+              item.variant === "error" && "border-[#F0BFC8]",
+              item.variant === "info" && "border-border"
             )}
           >
-            {item.variant === "success" && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />}
-            {item.variant === "error" && <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />}
-            {item.variant === "info" && <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />}
+            {item.variant === "success" && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />}
+            {item.variant === "error" && <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />}
+            {item.variant === "info" && <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />}
             <span className="flex-1">{item.message}</span>
             <button
               type="button"

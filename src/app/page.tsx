@@ -1,26 +1,286 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useCurrentUser } from "@/components/app-shell";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, RefreshCw } from "lucide-react";
+import type { DentistDto, ServiceDto } from "@dental/contracts";
+import { apiFetch } from "@/lib/api-client";
 import { CLINIC_NAME } from "@/lib/clinic";
+import { useCurrentUser } from "@/components/app-shell";
+import { BrightshineWordmark } from "@/components/brightshine-mark";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(-2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
 
 export default function HomePage() {
-  const router = useRouter();
-  const { data, isLoading, isError } = useCurrentUser();
+  const { data: me } = useCurrentUser();
+  const servicesQuery = useQuery({
+    queryKey: ["services"],
+    queryFn: () => apiFetch<ServiceDto[]>("/api/v1/services"),
+  });
+  const dentistsQuery = useQuery({
+    queryKey: ["dentists"],
+    queryFn: () => apiFetch<DentistDto[]>("/api/v1/dentists"),
+  });
 
-  useEffect(() => {
-    if (isLoading) return;
-    if (isError || !data?.user) {
-      router.replace("/login");
-      return;
-    }
-    router.replace(data.user.role === "DENTIST" ? "/dentist" : "/book");
-  }, [isLoading, isError, data, router]);
+  const portalHref =
+    me?.user?.role === "DENTIST" ? "/dentist" : me?.user ? "/book" : "/login?next=/book";
+  const portalLabel =
+    me?.user?.role === "DENTIST"
+      ? "Open Daily Board"
+      : me?.user
+        ? "Go to Patient Portal"
+        : "Sign in";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background">
-      <p className="text-sm text-muted-foreground">Opening {CLINIC_NAME}…</p>
-    </main>
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/" aria-label={CLINIC_NAME}>
+            <BrightshineWordmark />
+          </Link>
+          <nav className="hidden items-center gap-5 text-sm font-medium text-muted-foreground md:flex">
+            <a href="#services" className="hover:text-foreground">
+              Services
+            </a>
+            <a href="#team" className="hover:text-foreground">
+              Our Team
+            </a>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link href={me?.user ? portalHref : "/login"}>{portalLabel}</Link>
+            </Button>
+            <Button asChild size="sm" className="min-h-[40px]">
+              <Link href={me?.user?.role === "PATIENT" ? "/book" : "/login?next=/book"}>Book</Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
+          <div className="lg:col-span-7">
+            <h1 className="max-w-[16ch] text-balance font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.025em] text-foreground">
+              Thoughtful dental care, scheduled without the back-and-forth.
+            </h1>
+            <p className="mt-5 max-w-[54ch] text-[15px] leading-[1.6] text-muted-foreground sm:text-base">
+              Book cleanings, checkups, and restorative care in 15-minute real-time slots,
+              confirmed directly with your dentist.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg" className="min-h-[48px] w-full sm:w-auto">
+                <Link href={me?.user?.role === "PATIENT" ? "/book" : "/login?next=/book"}>
+                  Book an appointment
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="min-h-[48px] w-full sm:w-auto">
+                <Link href="/login">Dentist & staff sign in</Link>
+              </Button>
+            </div>
+          </div>
+
+          <aside className="rounded-xl border border-border bg-card p-6 shadow-paper-sm lg:col-span-5">
+            <h2 className="font-display text-[22px] font-medium tracking-[-0.015em] sm:text-[26px]">
+              Clinic availability
+            </h2>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Mon–Sat · <span className="tabular-nums">9:00 AM–6:00 PM</span>
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">Asia/Manila (UTC+8)</p>
+            <div className="mt-5 space-y-2 border-t border-border/70 pt-5 text-sm text-foreground">
+              <p>Choose treatment</p>
+              <p>Pick your dentist</p>
+              <p>Lock in a 15-min slot</p>
+            </div>
+            <p className="mt-5 text-sm font-medium text-primary">Conflict-free scheduling</p>
+          </aside>
+        </section>
+
+        <section className="border-y border-border bg-card">
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:grid-cols-3 sm:px-6">
+            <div>
+              <h2 className="font-display text-[22px] font-medium">Real-time 15-min slots</h2>
+              <p className="mt-2 max-w-[36ch] text-sm leading-[1.6] text-muted-foreground">
+                See open times as they change, without calling the front desk.
+              </p>
+            </div>
+            <div className="sm:border-l sm:border-border sm:pl-6">
+              <h2 className="font-display text-[22px] font-medium">Transparent 12h policy</h2>
+              <p className="mt-2 max-w-[36ch] text-sm leading-[1.6] text-muted-foreground">
+                Reschedule or cancel online until 12 hours before your visit.
+              </p>
+            </div>
+            <div className="sm:border-l sm:border-border sm:pl-6">
+              <h2 className="font-display text-[22px] font-medium">Manila time</h2>
+              <p className="mt-2 max-w-[36ch] text-sm leading-[1.6] text-muted-foreground">
+                Every slot is shown in Asia/Manila clinic time.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="services" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+          <h2 className="font-display text-[22px] font-medium tracking-[-0.015em] sm:text-[26px]">
+            Treatments tailored to every visit
+          </h2>
+          <div className="mt-8">
+            {servicesQuery.isLoading ? (
+              <div className="divide-y border-y border-border">
+                {[1, 2, 3, 4].map((n) => (
+                  <div key={n} className="flex items-center justify-between py-5">
+                    <Skeleton className="h-5 w-48" />
+                    <Skeleton className="h-5 w-16" />
+                  </div>
+                ))}
+              </div>
+            ) : servicesQuery.isError ? (
+              <Alert variant="destructive" className="space-y-3">
+                <p>Could not load clinic services.</p>
+                <Button type="button" variant="outline" size="sm" onClick={() => servicesQuery.refetch()}>
+                  <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                  Retry
+                </Button>
+              </Alert>
+            ) : !servicesQuery.data?.length ? (
+              <p className="rounded-xl border border-border bg-card px-5 py-6 text-sm text-muted-foreground">
+                Clinic schedule is being updated. Sign in or check back shortly.
+              </p>
+            ) : (
+              <ul className="divide-y border-y border-border">
+                {servicesQuery.data.map((service) => (
+                  <li
+                    key={service.id}
+                    className="grid gap-3 py-5 sm:grid-cols-[1fr_auto] sm:items-center"
+                  >
+                    <div>
+                      <p className="text-[17px] font-semibold text-foreground">{service.name}</p>
+                      {service.description && (
+                        <p className="mt-1 max-w-[65ch] text-sm leading-[1.6] text-muted-foreground">
+                          {service.description}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="tabular-nums text-sm font-semibold text-foreground">
+                        {service.durationMin} min
+                      </span>
+                      <Button asChild variant="outline" size="sm">
+                        <Link
+                          href={
+                            me?.user?.role === "PATIENT"
+                              ? `/book?service=${service.id}`
+                              : `/login?next=${encodeURIComponent(`/book?service=${service.id}`)}`
+                          }
+                        >
+                          Book
+                        </Link>
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        <section id="team" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+          <h2 className="font-display text-[22px] font-medium tracking-[-0.015em] sm:text-[26px]">
+            Meet our dentists
+          </h2>
+          <div className="mt-8">
+            {dentistsQuery.isLoading ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[1, 2].map((n) => (
+                  <Skeleton key={n} className="h-28 rounded-xl" />
+                ))}
+              </div>
+            ) : dentistsQuery.isError ? (
+              <Alert variant="destructive" className="space-y-3">
+                <p>Could not load the dental team.</p>
+                <Button type="button" variant="outline" size="sm" onClick={() => dentistsQuery.refetch()}>
+                  <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                  Retry
+                </Button>
+              </Alert>
+            ) : !dentistsQuery.data?.length ? (
+              <p className="rounded-xl border border-border bg-card px-5 py-6 text-sm text-muted-foreground">
+                Clinic schedule is being updated. Sign in or check back shortly.
+              </p>
+            ) : (
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {dentistsQuery.data.map((dentist) => (
+                  <li
+                    key={dentist.id}
+                    className="flex items-center gap-4 rounded-xl border border-border bg-card p-5 shadow-paper-xs"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent font-display text-lg text-accent-foreground">
+                      {initials(dentist.displayName)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-foreground">{dentist.displayName}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {dentist.specialty || "General Dentistry"}
+                      </p>
+                    </div>
+                    <Button asChild variant="ghost" size="sm">
+                      <Link
+                        href={
+                          me?.user?.role === "PATIENT"
+                            ? `/book?dentist=${dentist.id}&step=2`
+                            : `/login?next=${encodeURIComponent("/book")}`
+                        }
+                      >
+                        Book
+                      </Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        <section className="bg-primary text-primary-foreground">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-16 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <h2 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
+              Ready for your next visit?
+            </h2>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button asChild variant="secondary" size="lg">
+                <Link href={me?.user?.role === "PATIENT" ? "/book" : "/login?next=/book"}>
+                  Book your visit
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+              >
+                <Link href="/register">Create account</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-border px-4 py-8 text-sm text-muted-foreground sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <span>{CLINIC_NAME}</span>
+          <span>Clinic time Asia/Manila (UTC+8)</span>
+        </div>
+      </footer>
+    </div>
   );
 }

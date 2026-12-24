@@ -73,13 +73,13 @@ export function SlotGrid({
 
   const availableCount = slots.filter((s) => s.available).length;
 
-  // Group slots by hour ("09", "10", ...)
   const grouped = new Map<string, AvailabilitySlotDto[]>();
   for (const slot of slots) {
-    const hour = slot.localStart.slice(0, 2);
-    const list = grouped.get(hour) ?? [];
+    const hour = Number(slot.localStart.slice(0, 2));
+    const period = hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening";
+    const list = grouped.get(period) ?? [];
     list.push(slot);
-    grouped.set(hour, list);
+    grouped.set(period, list);
   }
 
   return (
@@ -105,13 +105,12 @@ export function SlotGrid({
         </div>
       ) : (
         <div className="space-y-4">
-          {Array.from(grouped.entries()).map(([hourKey, hourSlots]) => {
-            const hourNum = Number(hourKey);
-            const hourLabel = `${hourNum % 12 === 0 ? 12 : hourNum % 12} ${hourNum >= 12 ? "PM" : "AM"}`;
+          {Array.from(grouped.entries()).map(([period, hourSlots]) => {
+            const openCount = hourSlots.filter((slot) => slot.available).length;
             return (
-              <div key={hourKey} className="space-y-1.5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {hourLabel}
+              <div key={period} className="space-y-1.5">
+                <p className="text-[13px] font-medium text-muted-foreground">
+                  {period} · <span className="tabular-nums">{openCount} open</span>
                 </p>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                   {hourSlots.map((slot) => {
@@ -138,8 +137,8 @@ export function SlotGrid({
                           isSelected
                             ? "border-primary bg-primary text-primary-foreground"
                             : disabled
-                            ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 line-through"
-                            : "border-input bg-card text-foreground hover:border-primary hover:bg-accent"
+                            ? "cursor-not-allowed border-border/60 bg-muted/70 text-muted-foreground/60 line-through"
+                            : "border-border bg-card text-foreground hover:border-primary hover:bg-accent/60"
                         )}
                       >
                         <span>{formatLocalHHmmTo12h(slot.localStart)}</span>

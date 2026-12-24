@@ -34,7 +34,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1C1B19]/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -44,13 +44,13 @@ export function Dialog({
     >
       <div
         className={cn(
-          "max-h-[90vh] w-full overflow-y-auto rounded-t-xl border bg-card p-6 shadow-xl sm:rounded-xl",
+          "max-h-[90vh] w-full overflow-y-auto rounded-t-xl border border-border bg-card p-6 shadow-paper-lg animate-in fade-in-0 zoom-in-[0.98] slide-in-from-bottom-2 duration-200 sm:rounded-xl",
           maxWidthClassName
         )}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+            <h2 className="font-sans text-[17px] font-semibold text-foreground">{title}</h2>
             {description && (
               <p className="mt-1 text-sm text-muted-foreground">{description}</p>
             )}

@@ -145,11 +145,11 @@ function DentistDailyBoardContent() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Daily Board</h1>
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              Showing {formatClinicDateLong(date)} ·{" "}
-              {appointmentsQuery.data?.length ?? 0} appointment(s),{" "}
-              {timeBlocksQuery.data?.length ?? 0} time block(s)
+            <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
+              Daily Board
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
+              {formatClinicDateLong(date)}
             </p>
           </div>
 
@@ -157,6 +157,30 @@ function DentistDailyBoardContent() {
             <Plus className="mr-1.5 h-4 w-4" />
             Block time
           </Button>
+        </div>
+
+        <div className="rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-muted-foreground">
+          <span className="tabular-nums font-semibold text-foreground">
+            {appointmentsQuery.data?.length ?? 0}
+          </span>{" "}
+          Appointments
+          <span className="mx-2 text-border-strong">·</span>
+          <span className="tabular-nums">
+            {(appointmentsQuery.data ?? []).filter((a) => a.status === "PENDING").length}
+          </span>{" "}
+          Pending
+          <span className="mx-2 text-border-strong">·</span>
+          <span className="tabular-nums">
+            {(appointmentsQuery.data ?? []).filter((a) => a.status === "CONFIRMED").length}
+          </span>{" "}
+          Confirmed
+          <span className="mx-2 text-border-strong">·</span>
+          <span className="tabular-nums">
+            {(appointmentsQuery.data ?? []).filter((a) => a.status === "COMPLETED").length}
+          </span>{" "}
+          Completed
+          <span className="mx-2 text-border-strong">·</span>
+          <span className="tabular-nums">{timeBlocksQuery.data?.length ?? 0}</span> Blocks
         </div>
 
         {/* Date Switcher */}

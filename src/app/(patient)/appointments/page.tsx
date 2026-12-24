@@ -213,7 +213,9 @@ function PatientAppointmentsContent() {
     <AppShell requiredRole="PATIENT">
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-tight">My Appointments</h1>
+          <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
+            My Appointments
+          </h1>
           <Button asChild>
             <Link href="/book">
               <CalendarPlus className="mr-1.5 h-4 w-4" />
@@ -222,7 +224,7 @@ function PatientAppointmentsContent() {
           </Button>
         </div>
 
-        <div className="flex gap-2 border-b" role="tablist" aria-label="Appointment filter">
+        <div className="inline-flex rounded-lg bg-surface-subtle p-1" role="tablist" aria-label="Appointment filter">
           {[
             { id: "upcoming", label: `Upcoming (${upcoming.length})` },
             { id: "past", label: `Past & cancelled (${past.length})` },
@@ -234,10 +236,10 @@ function PatientAppointmentsContent() {
               aria-selected={tab === item.id}
               onClick={() => router.replace(`/appointments?tab=${item.id}`)}
               className={cn(
-                "border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+                "rounded-md px-4 py-2 text-sm font-medium transition-colors",
                 tab === item.id
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  ? "bg-card text-foreground shadow-paper-xs"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {item.label}

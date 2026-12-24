@@ -2,10 +2,10 @@
 
 INSERT INTO services (id, code, name, description, duration_min, buffer_min, is_active, created_at, updated_at)
 VALUES
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'CHECKUP', 'Dental Checkup', 'Comprehensive oral examination and consultation.', 30, 10, true, NOW(), NOW()),
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', 'CLEANING', 'Oral Prophylaxis / Cleaning', 'Professional dental scaling and polishing.', 45, 10, true, NOW(), NOW()),
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3', 'FILLING', 'Tooth Filling', 'Composite dental restoration for cavities.', 60, 10, true, NOW(), NOW()),
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4', 'EXTRACTION', 'Tooth Extraction', 'Simple tooth extraction with local anesthesia.', 45, 10, true, NOW(), NOW())
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'CHECKUP', 'Dental Checkup', 'A calm exam and consultation to review your oral health and plan next steps.', 30, 10, true, NOW(), NOW()),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', 'CLEANING', 'Oral Prophylaxis / Cleaning', 'Professional scaling and polishing for a cleaner, brighter smile.', 45, 10, true, NOW(), NOW()),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3', 'FILLING', 'Tooth Filling', 'A tooth-colored restoration for cavities, shaped to match your bite.', 60, 10, true, NOW(), NOW()),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4', 'EXTRACTION', 'Tooth Extraction', 'Gentle extraction with local anesthesia and clear aftercare guidance.', 45, 10, true, NOW(), NOW())
 ON CONFLICT (code) DO UPDATE SET
   name = EXCLUDED.name,
   description = EXCLUDED.description,

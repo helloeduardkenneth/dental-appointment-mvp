@@ -149,9 +149,11 @@ function BookWizardContent() {
       <div className="space-y-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Book an appointment</h1>
-            <p className="text-sm text-muted-foreground">
-              Step {step} of 3 · {step === 1 ? "Service" : step === 2 ? "Dentist" : "Date & time"}
+            <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
+              Book an appointment
+            </h1>
+            <p className="mt-2 max-w-[65ch] text-sm leading-[1.6] text-muted-foreground">
+              Select your treatment, dentist, and preferred Manila time slot.
             </p>
           </div>
           <ol className="flex items-center gap-2 text-xs font-medium" aria-label="Booking progress">
@@ -160,19 +162,25 @@ function BookWizardContent() {
               { n: 2, label: "Dentist" },
               { n: 3, label: "Date & time" },
             ].map((item) => (
-              <li
-                key={item.n}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-full border px-3 py-1",
-                  step === item.n
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : step > item.n
-                    ? "border-teal-300 bg-teal-50 text-teal-900"
-                    : "border-border bg-card text-muted-foreground"
-                )}
-              >
-                {step > item.n ? <Check className="h-3.5 w-3.5" /> : <span>{item.n}</span>}
-                <span>{item.label}</span>
+              <li key={item.n}>
+                <button
+                  type="button"
+                  disabled={item.n > step}
+                  onClick={() => {
+                    if (item.n < step) updateParams({ step: String(item.n) });
+                  }}
+                  className={cn(
+                    "flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 py-1",
+                    step === item.n
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : step > item.n
+                      ? "border-transparent bg-accent text-accent-foreground"
+                      : "border-border bg-card text-muted-foreground"
+                  )}
+                >
+                  {step > item.n ? <Check className="h-3.5 w-3.5" /> : <span>{item.n}</span>}
+                  <span>{item.label}</span>
+                </button>
               </li>
             ))}
           </ol>
@@ -239,8 +247,8 @@ function BookWizardContent() {
                             className={cn(
                               "rounded-lg border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                               selected
-                                ? "border-primary bg-accent ring-1 ring-primary"
-                                : "border-input bg-card hover:border-primary/60"
+                                ? "border-primary bg-accent/60 ring-1 ring-primary"
+                                : "border-border bg-card hover:border-primary/50 hover:shadow-paper-sm"
                             )}
                           >
                             <p className="font-semibold text-foreground">{svc.name}</p>
@@ -330,8 +338,8 @@ function BookWizardContent() {
                             className={cn(
                               "rounded-lg border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                               selected
-                                ? "border-primary bg-accent ring-1 ring-primary"
-                                : "border-input bg-card hover:border-primary/60"
+                                ? "border-primary bg-accent/60 ring-1 ring-primary"
+                                : "border-border bg-card hover:border-primary/50 hover:shadow-paper-sm"
                             )}
                           >
                             <p className="font-semibold text-foreground">{doc.displayName}</p>
@@ -435,7 +443,7 @@ function BookWizardContent() {
                       disabled={!selectedSlot}
                       onClick={openReviewModal}
                     >
-                      Review booking
+                      Review & confirm
                       <ArrowRight className="ml-1.5 h-4 w-4" />
                     </Button>
                   </div>
@@ -490,7 +498,7 @@ function BookWizardContent() {
         open={reviewOpen}
         onClose={() => !bookMutation.isPending && setReviewOpen(false)}
         title="Review your appointment"
-        description="Your request starts as Pending until the clinic confirms it."
+        description="New bookings start as Pending until confirmed by your dentist."
       >
         <div className="space-y-4">
           {modalError && <Alert variant="destructive">{modalError}</Alert>}
@@ -549,7 +557,7 @@ function BookWizardContent() {
                   Requesting…
                 </>
               ) : (
-                "Request appointment"
+                "Confirm booking"
               )}
             </Button>
           </div>

@@ -57,12 +57,14 @@ export default function BookingConfirmedPage() {
         ) : (
           <Card>
             <CardHeader className="space-y-2">
-              <div className="flex items-center gap-2 text-primary">
-                <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+              <div className="flex items-center gap-3 text-primary">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent">
+                  <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+                </span>
                 <h1
                   ref={headingRef}
                   tabIndex={-1}
-                  className="text-xl font-bold tracking-tight text-foreground outline-none"
+                  className="font-display text-[28px] font-medium tracking-[-0.02em] text-foreground outline-none sm:text-[34px]"
                 >
                   {query.data.status === "PENDING"
                     ? "Appointment requested"
@@ -76,7 +78,7 @@ export default function BookingConfirmedPage() {
               )}
             </CardHeader>
             <CardContent className="space-y-4">
-              <dl className="divide-y rounded-lg border text-sm">
+              <dl className="divide-y border-y border-border text-sm">
                 <div className="flex justify-between gap-4 px-4 py-3">
                   <dt className="text-muted-foreground">Service</dt>
                   <dd className="font-medium text-right">{query.data.serviceName}</dd>
@@ -112,12 +114,16 @@ export default function BookingConfirmedPage() {
                 )}
               </dl>
 
+              <p className="text-sm leading-[1.6] text-muted-foreground">
+                Need to adjust later? You can reschedule or cancel up to 12 hours before your visit from My Appointments.
+              </p>
+
               <div className="flex flex-wrap gap-3 pt-2">
                 <Button asChild>
                   <Link href="/appointments">View My Appointments</Link>
                 </Button>
                 <Button asChild variant="outline">
-                  <Link href="/book">Book another</Link>
+                  <Link href="/book">Book another visit</Link>
                 </Button>
               </div>
             </CardContent>

@@ -76,7 +76,9 @@ function TimeBlocksContent() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Time Blocks</h1>
+            <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
+              Time Blocks
+            </h1>
             <p className="text-sm text-muted-foreground">
               Block breaks, chair maintenance, or holidays on {formatClinicDateLong(date)}.
             </p>

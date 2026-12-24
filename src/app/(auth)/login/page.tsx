@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Loader2, Stethoscope } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import {
   LoginRequestSchema,
   type AuthUserData,
@@ -15,10 +15,9 @@ import {
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { getSafeNextPath } from "@/lib/safe-next";
 import { useCurrentUser } from "@/components/app-shell";
-import { CLINIC_NAME } from "@/lib/clinic";
+import { AuthFrame } from "@/components/auth-frame";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -79,23 +78,14 @@ function LoginFormContent() {
   });
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
-      <div className="mb-6 flex items-center gap-2 text-lg font-semibold text-foreground">
-        <Stethoscope className="h-6 w-6 text-primary" aria-hidden="true" />
-        <span>{CLINIC_NAME}</span>
-      </div>
-
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Log in to your account</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Sign in to {CLINIC_NAME}. Patients and dentists use this page. All clinic times are Asia/Manila (UTC+8).
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <AuthFrame
+      title="Welcome back"
+      description="Sign in to book or manage visits. All clinic times are Asia/Manila (UTC+8)."
+    >
+      <div className="space-y-4">
           {sessionExpired && !formError && (
-            <Alert variant="info">
-              Your session has expired. Please log in again to continue.
+            <Alert variant="warning">
+              Your session ended. Please sign in again to continue.
             </Alert>
           )}
 
@@ -169,7 +159,7 @@ function LoginFormContent() {
                   Logging in…
                 </>
               ) : (
-                "Log in"
+                "Sign in"
               )}
             </Button>
           </form>
@@ -180,9 +170,8 @@ function LoginFormContent() {
               Create an account
             </Link>
           </p>
-        </CardContent>
-      </Card>
-    </main>
+      </div>
+    </AuthFrame>
   );
 }
 

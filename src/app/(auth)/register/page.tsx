@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Stethoscope } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import {
   RegisterRequestSchema,
   type AuthUserData,
@@ -14,11 +14,10 @@ import {
 } from "@dental/contracts";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { useCurrentUser } from "@/components/app-shell";
-import { CLINIC_NAME } from "@/lib/clinic";
+import { AuthFrame } from "@/components/auth-frame";
 import { useToast } from "@/components/toast-provider";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -80,20 +79,11 @@ export default function RegisterPage() {
   });
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
-      <div className="mb-6 flex items-center gap-2 text-lg font-semibold text-foreground">
-        <Stethoscope className="h-6 w-6 text-primary" aria-hidden="true" />
-        <span>{CLINIC_NAME}</span>
-      </div>
-
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Create a patient account</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Create a patient account to book and manage appointments at {CLINIC_NAME}.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <AuthFrame
+      title="Create account"
+      description="Create a patient account to book and manage visits. Password must be at least 8 characters."
+    >
+      <div className="space-y-4">
           {formError && <Alert variant="destructive">{formError}</Alert>}
 
           <form
@@ -204,8 +194,7 @@ export default function RegisterPage() {
               Log in
             </Link>
           </p>
-        </CardContent>
-      </Card>
-    </main>
+      </div>
+    </AuthFrame>
   );
 }
