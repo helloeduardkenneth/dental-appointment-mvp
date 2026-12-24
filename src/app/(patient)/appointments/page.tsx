@@ -22,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
 import { DentistAvatar, EmptyStateMark } from "@/components/clinic-art";
+import { PatientPhotoHeader } from "@/components/patient-photo-header";
 import { SlotGrid } from "@/components/slot-grid";
 import { StatusBadge } from "@/components/status-badge";
 import { useToast } from "@/components/toast-provider";
@@ -213,17 +214,18 @@ function PatientAppointmentsContent() {
   return (
     <AppShell requiredRole="PATIENT">
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
-            My Appointments
-          </h1>
-          <Button asChild>
-            <Link href="/book">
-              <CalendarPlus className="mr-1.5 h-4 w-4" />
-              Book appointment
-            </Link>
-          </Button>
-        </div>
+        <PatientPhotoHeader
+          title="My Appointments"
+          subtitle="Upcoming visits and past appointments in Asia/Manila clinic time."
+          action={
+            <Button asChild className="bg-white text-[#0B2E2A] hover:bg-white/90">
+              <Link href="/book">
+                <CalendarPlus className="mr-1.5 h-4 w-4" />
+                Book appointment
+              </Link>
+            </Button>
+          }
+        />
 
         <div className="inline-flex rounded-lg bg-surface-subtle p-1" role="tablist" aria-label="Appointment filter">
           {[

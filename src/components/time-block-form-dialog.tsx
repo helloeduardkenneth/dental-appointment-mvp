@@ -20,9 +20,9 @@ import {
 import { getTimeBlockTypeLabel, StatusBadge } from "@/components/status-badge";
 import { useToast } from "@/components/toast-provider";
 import { Alert } from "@/components/ui/alert";
+import { ClinicDateField } from "@/components/clinic-date-field";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -54,6 +54,8 @@ interface TimeBlockFormDialogProps {
   open: boolean;
   onClose: () => void;
   defaultDate: string;
+  defaultStartTime?: string;
+  defaultEndTime?: string;
   editingBlock?: TimeBlockDto | null;
   knownAppointments?: AppointmentDto[];
 }
@@ -62,6 +64,8 @@ export function TimeBlockFormDialog({
   open,
   onClose,
   defaultDate,
+  defaultStartTime = "12:00",
+  defaultEndTime = "13:00",
   editingBlock,
   knownAppointments = [],
 }: TimeBlockFormDialogProps) {
@@ -88,12 +92,12 @@ export function TimeBlockFormDialog({
       setReason(editingBlock.reason ?? "");
     } else {
       setDate(defaultDate);
-      setStartTime("12:00");
-      setEndTime("13:00");
+      setStartTime(defaultStartTime);
+      setEndTime(defaultEndTime);
       setType("BREAK");
       setReason("");
     }
-  }, [open, editingBlock, defaultDate]);
+  }, [open, editingBlock, defaultDate, defaultStartTime, defaultEndTime]);
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -212,13 +216,11 @@ export function TimeBlockFormDialog({
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="tb-date">Date (Asia/Manila)</Label>
-            <Input
-              id="tb-date"
-              type="date"
+            <ClinicDateField
+              label="Date (Asia/Manila)"
               value={date}
-              disabled={mutation.isPending}
-              onChange={(e) => setDate(e.target.value)}
-              required
+              onChange={setDate}
+              className="h-10 w-full"
             />
           </div>
 

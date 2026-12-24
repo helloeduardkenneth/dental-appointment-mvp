@@ -23,6 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
 import { DentistAvatar } from "@/components/clinic-art";
+import { PatientPhotoHeader } from "@/components/patient-photo-header";
 import { SlotGrid } from "@/components/slot-grid";
 import { useToast } from "@/components/toast-provider";
 import { Alert } from "@/components/ui/alert";
@@ -149,15 +150,11 @@ function BookWizardContent() {
   return (
     <AppShell requiredRole="PATIENT">
       <div className="space-y-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
-              Book an appointment
-            </h1>
-            <p className="mt-2 max-w-[65ch] text-sm leading-[1.6] text-muted-foreground">
-              Select your treatment, dentist, and preferred Manila time slot.
-            </p>
-          </div>
+        <PatientPhotoHeader
+          title="Book an appointment"
+          subtitle="Select your treatment, dentist, and preferred Manila time slot."
+        />
+        <div className="flex justify-end">
           <ol className="flex max-w-full flex-wrap items-center gap-1.5 text-xs font-medium" aria-label="Booking progress">
             {[
               { n: 1, label: "Service" },

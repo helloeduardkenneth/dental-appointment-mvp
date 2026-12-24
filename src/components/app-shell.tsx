@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/toast-provider";
-import { BrightshineWordmark } from "@/components/brightshine-mark";
+import { BrightshineMark, BrightshineWordmark } from "@/components/brightshine-mark";
 import { DentistAvatar } from "@/components/clinic-art";
 
 export function useCurrentUser() {
@@ -107,12 +107,12 @@ export function AppShell({
 
   return (
     <div className={cn("min-h-screen bg-[#F3F5F4] pb-24", isDentist ? "lg:pb-0" : "md:pb-8")}>
-      <header className="sticky top-0 z-30 bg-[#F3F5F4]/90 backdrop-blur-md">
+      <header className={cn("sticky top-0 z-30 bg-[#F3F5F4]/90 backdrop-blur-md", isDentist && "lg:hidden")}>
         <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-6">
             <Link
               href={requiredRole === "DENTIST" ? "/dentist" : "/"}
-              className="flex items-center"
+              className={cn("flex items-center", isDentist && "lg:hidden")}
             >
               <BrightshineWordmark staff={false} />
               {requiredRole === "DENTIST" && (
@@ -159,7 +159,7 @@ export function AppShell({
               <span className="md:hidden">Manila</span>
             </span>
 
-            <div className="min-w-0 text-right">
+            <div className={cn("min-w-0 text-right", isDentist && "lg:hidden")}>
               <p className="truncate text-xs font-medium leading-tight text-foreground">{user.name}</p>
               <p className="text-[12px] leading-tight text-muted-foreground">
                 {user.role === "DENTIST" ? "Dentist" : "Patient"}
@@ -170,6 +170,7 @@ export function AppShell({
               type="button"
               variant="outline"
               size="sm"
+              className={cn(isDentist && "lg:hidden")}
               onClick={() => logoutMutation.mutate()}
               disabled={logoutMutation.isPending}
               aria-label="Log out"
@@ -183,36 +184,59 @@ export function AppShell({
 
       <div className={cn(isDentist && "lg:flex lg:min-h-[calc(100vh-4rem)]")}>
         {isDentist && (
-          <aside className="hidden w-60 shrink-0 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:flex lg:flex-col">
+          <aside className="hidden w-60 shrink-0 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+            <div className="px-4 pb-2 pt-5">
+              <Link href="/dentist" className="flex items-center gap-2">
+                <BrightshineMark />
+                <span className="whitespace-nowrap text-[13px] font-medium leading-tight text-foreground">
+                  Brightshine Dental · Staff
+                </span>
+              </Link>
+            </div>
             <nav aria-label="Staff" className="flex flex-1 flex-col gap-1 p-4">
               {navItems.map((item) => {
                 const active =
                   item.href === "/dentist"
                     ? pathname === "/dentist"
                     : pathname.startsWith(item.href);
+                const Icon = item.Icon;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "rounded-lg px-3 py-2 text-sm",
+                      "flex items-center gap-2 rounded-lg px-3 py-2 text-sm",
                       active
                         ? "bg-[#E7F3F1] font-semibold text-[#0F5C54]"
                         : "text-muted-foreground hover:bg-muted"
                     )}
                   >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                     {item.label}
                   </Link>
                 );
               })}
             </nav>
             <div className="flex items-center gap-3 p-4">
-              <DentistAvatar name={user.name} className="h-10 w-10" />
-              <div>
-                <p className="text-sm font-semibold text-foreground">{user.name}</p>
+              <DentistAvatar
+                name={user.name}
+                className="h-10 w-10 shrink-0 rounded-full object-cover object-top ring-1 ring-slate-200"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold leading-tight text-foreground">{user.name}</p>
                 <p className="text-xs text-muted-foreground">Dentist</p>
               </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => logoutMutation.mutate()}
+                disabled={logoutMutation.isPending}
+                aria-label="Log out"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </Button>
             </div>
           </aside>
         )}

@@ -4,8 +4,12 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  CalendarCheck,
+  CalendarClock,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock3,
   Loader2,
   Plus,
   RefreshCw,
@@ -21,7 +25,7 @@ import {
 } from "@/lib/clinic-time";
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
-import { EmptyStateMark } from "@/components/clinic-art";
+import { ClinicDateField } from "@/components/clinic-date-field";
 import { StatusBadge, TimeBlockBadge } from "@/components/status-badge";
 import { TimeBlockFormDialog } from "@/components/time-block-form-dialog";
 import { useToast } from "@/components/toast-provider";
@@ -29,12 +33,46 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 
 const NO_SHOW_GRACE_MS = 15 * 60 * 1000;
+const TIMELINE_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+function clinicHour(iso: string): number {
+  const hour = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Manila",
+    hour: "2-digit",
+    hour12: false,
+  }).format(new Date(iso));
+  return Number(hour === "24" ? "0" : hour);
+}
+
+function clinicMinutesNow(nowMs: number): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Manila",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(new Date(nowMs));
+  const hour = Number(parts.find((part) => part.type === "hour")?.value ?? "0");
+  const minute = Number(parts.find((part) => part.type === "minute")?.value ?? "0");
+  return (hour === 24 ? 0 : hour) * 60 + minute;
+}
+
+function hourLabel(hour: number): string {
+  const suffix = hour >= 12 ? "PM" : "AM";
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${hour12}:00 ${suffix}`;
+}
+
+function weekdayShort(dateStr: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Manila",
+    weekday: "short",
+  }).format(new Date(`${dateStr}T12:00:00+08:00`));
+}
 
 type BoardRow =
   | { kind: "appointment"; sortMs: number; data: AppointmentDto }
@@ -58,6 +96,8 @@ function DentistDailyBoardContent() {
   }, []);
 
   const [blockModalOpen, setBlockModalOpen] = React.useState(false);
+  const [blockStartTime, setBlockStartTime] = React.useState("12:00");
+  const [blockEndTime, setBlockEndTime] = React.useState("13:00");
   const [cancelTarget, setCancelTarget] = React.useState<AppointmentDto | null>(null);
   const [cancelReason, setCancelReason] = React.useState("");
 
@@ -164,12 +204,18 @@ function DentistDailyBoardContent() {
               {formatClinicDateLong(date)}
             </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center gap-2">
+            <span className="hidden rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:inline-flex">
               Asia/Manila
             </span>
-            <Button type="button" onClick={() => setBlockModalOpen(true)}>
+            <Button
+              type="button"
+              onClick={() => {
+                setBlockStartTime("12:00");
+                setBlockEndTime("13:00");
+                setBlockModalOpen(true);
+              }}
+            >
               <Plus className="mr-1.5 h-4 w-4" />
               Block time
             </Button>
@@ -178,24 +224,56 @@ function DentistDailyBoardContent() {
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {[
-            ["Total Today", appointmentsQuery.data?.length ?? 0],
-            ["Pending", (appointmentsQuery.data ?? []).filter((a) => a.status === "PENDING").length],
-            ["Confirmed", (appointmentsQuery.data ?? []).filter((a) => a.status === "CONFIRMED").length],
-            ["Completed", (appointmentsQuery.data ?? []).filter((a) => a.status === "COMPLETED").length],
-            [
-              "Blocked Hours",
-              (
+            {
+              label: "Total Today",
+              value: appointmentsQuery.data?.length ?? 0,
+              Icon: CalendarClock,
+              badge: "bg-[#EAF4F2] text-[#0F5C54]",
+            },
+            {
+              label: "Pending",
+              value: (appointmentsQuery.data ?? []).filter((a) => a.status === "PENDING").length,
+              Icon: Clock3,
+              badge: "bg-[#FEF3C7] text-[#B45309]",
+            },
+            {
+              label: "Confirmed",
+              value: (appointmentsQuery.data ?? []).filter((a) => a.status === "CONFIRMED").length,
+              Icon: CheckCircle2,
+              badge: "bg-[#D1FAE5] text-[#047857]",
+            },
+            {
+              label: "Completed",
+              value: (appointmentsQuery.data ?? []).filter((a) => a.status === "COMPLETED").length,
+              Icon: CalendarCheck,
+              badge: "bg-[#DBEAFE] text-[#1D4ED8]",
+            },
+            {
+              label: "Blocked Hours",
+              value: (
                 (timeBlocksQuery.data ?? []).reduce(
                   (sum, block) =>
                     sum + (new Date(block.endsAt).getTime() - new Date(block.startsAt).getTime()),
                   0
                 ) / 3_600_000
               ).toFixed(1),
-            ],
-          ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-6">
-              <p className="text-[32px] font-semibold leading-none tabular-nums text-foreground">{value}</p>
-              <p className="mt-3 text-xs font-medium text-muted-foreground">{label}</p>
+              Icon: Clock3,
+              badge: "bg-[#FFE4E6] text-[#BE123C]",
+              wide: true,
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className={cn(
+                "rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-6",
+                item.wide && "col-span-2 lg:col-span-1"
+              )}
+            >
+              <span className={cn("inline-flex h-9 w-9 items-center justify-center rounded-full", item.badge)}>
+                <item.Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <p className="mt-4 text-[32px] font-semibold leading-none tabular-nums text-foreground">{item.value}</p>
+              <p className="mt-3 text-xs font-medium text-muted-foreground">{item.label}</p>
             </div>
           ))}
         </div>
@@ -229,13 +307,7 @@ function DentistDailyBoardContent() {
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
-          <Input
-            type="date"
-            aria-label="Choose board date"
-            value={date}
-            onChange={(e) => e.target.value && setDate(e.target.value)}
-            className="h-9 w-auto"
-          />
+          <ClinicDateField label="Choose board date" value={date} onChange={setDate} />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]">
@@ -267,46 +339,72 @@ function DentistDailyBoardContent() {
               Try again
             </Button>
           </Alert>
-        ) : rows.length === 0 ? (
-          <div className="py-8 text-center">
-              <EmptyStateMark kind="board" />
-              <p className="mt-3 text-sm font-medium text-foreground">
-                No appointments or time blocks on {formatClinicDateLong(date)}.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                className="mt-4"
-                onClick={() => setBlockModalOpen(true)}
-              >
-                <Plus className="mr-1.5 h-4 w-4" />
-                Block time
-              </Button>
-          </div>
         ) : (
           <div className="space-y-3">
-            {rows.map((row) => {
-              if (row.kind === "time_block") {
-                const b = row.data;
+            {(appointmentsQuery.data ?? []).length === 0 && (
+              <p className="rounded-xl bg-[#F3F5F4] px-3 py-2 text-sm text-muted-foreground">
+                No visits scheduled on {formatClinicDateLong(date)}. Open hours stay available below.
+              </p>
+            )}
+            <div className="relative">
+              {TIMELINE_HOURS.map((hour) => {
+                const hourRows = rows.filter((row) => clinicHour(row.kind === "appointment" ? row.data.startsAt : row.data.startsAt) === hour);
                 return (
-                  <Card key={`tb-${b.id}`} className="border-l-4 border-l-[#C4A15A] bg-[#F3F5F4] shadow-none">
-                    <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-                      <div>
-                        <p className="text-sm font-bold tabular-nums text-foreground">
-                          {formatClinicTime12h(b.startsAt)} – {formatClinicTime12h(b.endsAt)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {b.reason || (b.dentistId === null ? "Clinic-wide closure" : "Blocked time")}
-                        </p>
+                  <div key={hour} className="relative grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 border-t border-[#F3F5F4] py-2">
+                    {date === clinicToday && Math.floor(clinicMinutesNow(nowMs) / 60) === hour && (
+                      <div
+                        className="pointer-events-none absolute left-0 right-0 z-10 flex items-center gap-2"
+                        style={{ top: `${((clinicMinutesNow(nowMs) % 60) / 60) * 100}%` }}
+                        aria-hidden="true"
+                      >
+                        <span className="h-2 w-2 rounded-full bg-[#BE123C]" />
+                        <span className="h-0.5 flex-1 bg-[#BE123C]" />
                       </div>
-                      <TimeBlockBadge type={b.type} />
-                    </CardContent>
-                  </Card>
-                );
-              }
-
-              const appt = row.data;
-              const startMs = new Date(appt.startsAt).getTime();
+                    )}
+                    <p className="pt-2 text-xs font-medium tabular-nums text-muted-foreground">{hourLabel(hour)}</p>
+                    <div className="space-y-2">
+                      {hourRows.length === 0 ? (
+                        <button
+                          type="button"
+                          className="flex min-h-[52px] w-full items-center rounded-xl bg-[#F3F5F4] px-3 text-left text-sm text-muted-foreground hover:bg-[#EAF4F2]"
+                          onClick={() => {
+                            const start = `${String(hour).padStart(2, "0")}:00`;
+                            const endHour = hour + 1;
+                            setBlockStartTime(start);
+                            setBlockEndTime(`${String(endHour).padStart(2, "0")}:00`);
+                            setBlockModalOpen(true);
+                          }}
+                        >
+                          Open · block {hourLabel(hour)}
+                        </button>
+                      ) : (
+                        hourRows.map((row) => {
+                          if (row.kind === "time_block") {
+                            const b = row.data;
+                            return (
+                              <Card key={`tb-${b.id}`} className="border-l-4 border-l-[#C4A15A] bg-[#F3F5F4] shadow-none">
+                                <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                                  <div>
+                                    <p className="text-sm font-bold tabular-nums text-foreground">
+                                      {formatClinicTime12h(b.startsAt)} – {formatClinicTime12h(b.endsAt)}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                      {b.reason || (b.dentistId === null ? "Clinic-wide closure" : "Blocked time")}
+                                    </p>
+                                  </div>
+                                  <TimeBlockBadge type={b.type} />
+                                </CardContent>
+                              </Card>
+                            );
+                          }
+                          return null;
+                        })
+                      )}
+                      {hourRows.some((row) => row.kind === "appointment") &&
+                        hourRows.map((row) => {
+                          if (row.kind !== "appointment") return null;
+                          const appt = row.data;
+                          const startMs = new Date(appt.startsAt).getTime();
               const noShowAllowed = nowMs >= startMs + NO_SHOW_GRACE_MS;
               const noShowMinsLeft = Math.max(
                 1,
@@ -442,8 +540,14 @@ function DentistDailyBoardContent() {
                     )}
                   </CardContent>
                 </Card>
-              );
-            })}
+                          );
+                        })}
+                    </div>
+                  </div>
+                );
+              })}
+              <p className="pt-2 text-xs tabular-nums text-muted-foreground">6:00 PM</p>
+            </div>
           </div>
         )}
         </div>
@@ -498,6 +602,7 @@ function DentistDailyBoardContent() {
                         style={{ height: `${Math.max(8, (count / max) * 96)}px` }}
                         title={`${formatClinicDateLong(day)}: ${count}`}
                       />
+                      <span className="text-[10px] font-medium text-muted-foreground">{weekdayShort(day)}</span>
                       <span className="text-[10px] tabular-nums text-muted-foreground">{count}</span>
                     </div>
                   );
@@ -537,6 +642,8 @@ function DentistDailyBoardContent() {
         open={blockModalOpen}
         onClose={() => setBlockModalOpen(false)}
         defaultDate={date}
+        defaultStartTime={blockStartTime}
+        defaultEndTime={blockEndTime}
         knownAppointments={appointmentsQuery.data ?? []}
       />
 

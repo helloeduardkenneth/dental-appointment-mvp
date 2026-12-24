@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import type { AvailabilityResponseDto, DentistDto, ServiceDto } from "@dental/contracts";
-import { ClinicHeroPhoto, DentistAvatar, DentistPortrait } from "@/components/clinic-art";
+import { DentistAvatar, DentistPortrait } from "@/components/clinic-art";
 import { formatClinicDateLong, formatLocalHHmmTo12h, getClinicTodayString, addDaysToClinicDate } from "@/lib/clinic-time";
 import { apiFetch } from "@/lib/api-client";
 import { CLINIC_NAME } from "@/lib/clinic";
@@ -81,30 +81,37 @@ export default function HomePage() {
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
+        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+          <div className="relative min-h-[480px] overflow-hidden rounded-3xl lg:min-h-[540px]">
+            <img
+              src="/images/clinic-hero.jpg"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0B2E2A]/85 via-[#0B2E2A]/55 to-[#0B2E2A]/15" />
+            <div className="relative grid min-h-[480px] items-center gap-8 px-6 py-10 sm:px-10 lg:min-h-[540px] lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h1 className="max-w-[16ch] text-balance font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.025em] text-foreground">
+            <h1 className="max-w-[16ch] text-balance font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.025em] text-white">
               Thoughtful dental care, scheduled without the back-and-forth.
             </h1>
-            <p className="mt-5 max-w-[54ch] text-[15px] leading-[1.6] text-muted-foreground sm:text-base">
+            <p className="mt-5 max-w-[54ch] text-[15px] leading-[1.6] text-white/90 sm:text-base">
               Book cleanings, checkups, and restorative care in 15-minute real-time slots,
               confirmed directly with your dentist.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="min-h-[48px] w-full sm:w-auto">
+              <Button asChild size="lg" className="min-h-[48px] w-full bg-white text-[#0B2E2A] hover:bg-white/90 sm:w-auto">
                 <Link href={me?.user?.role === "PATIENT" ? "/book" : "/login?next=/book"}>
                   Book an appointment
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="min-h-[48px] w-full sm:w-auto">
+              <Button asChild size="lg" className="min-h-[48px] w-full bg-white/15 text-white hover:bg-white/25 hover:text-white backdrop-blur-sm sm:w-auto">
                 <Link href="/login">Dentist & staff sign in</Link>
               </Button>
             </div>
           </div>
 
           <aside className="space-y-4 lg:col-span-5">
-            <ClinicHeroPhoto />
             <div className="rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
               <div className="flex items-center gap-2">
                 <span className="relative flex h-2.5 w-2.5">
@@ -160,6 +167,8 @@ export default function HomePage() {
               </p>
             </div>
           </aside>
+            </div>
+          </div>
         </section>
 
         <section className="bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
@@ -236,7 +245,7 @@ export default function HomePage() {
                       <p className="mt-2 text-xs text-muted-foreground">+ {service.bufferMin} min buffer</p>
                       <h3 className="mt-5 text-xl font-semibold tracking-[-0.02em] text-foreground">{service.name}</h3>
                       {service.description && (
-                        <p className="mt-2 line-clamp-1 text-sm text-muted-foreground">{service.description}</p>
+                        <p className="mt-2 text-sm leading-[1.6] text-muted-foreground">{service.description}</p>
                       )}
                       <Link
                         href={bookHref(`/book?service=${service.id}`)}
@@ -283,7 +292,9 @@ export default function HomePage() {
                     key={dentist.id}
                     className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
                   >
-                    <DentistPortrait name={dentist.displayName} className="rounded-none" />
+                    <div className="bg-white px-4 pt-4">
+                      <DentistPortrait name={dentist.displayName} />
+                    </div>
                     <div className="p-6">
                       <p className="text-xl font-semibold tracking-[-0.02em] text-foreground">{dentist.displayName}</p>
                       <p className="mt-1 text-sm text-muted-foreground">

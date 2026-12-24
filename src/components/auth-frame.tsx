@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrightshineWordmark } from "@/components/brightshine-mark";
-import { AuthClinicPhoto } from "@/components/clinic-art";
 
 export function AuthFrame({
   title,
@@ -14,28 +13,43 @@ export function AuthFrame({
 }) {
   return (
     <main className="min-h-screen bg-[#F3F5F4] lg:grid lg:grid-cols-12">
-      <section className="hidden bg-primary px-10 py-12 text-primary-foreground lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12">
-        <BrightshineWordmark inverted size="lg" />
-        <div>
-          <p className="max-w-[16ch] text-[34px] font-medium leading-[1.18] tracking-[-0.02em]">
+      <section className="relative hidden min-h-screen overflow-hidden lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12">
+        <img
+          src="/images/auth-clinic.jpg"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B2E2A]/80 to-[#0B2E2A]/45" />
+        <div className="relative">
+          <BrightshineWordmark inverted size="lg" />
+        </div>
+        <div className="relative">
+          <p className="max-w-[16ch] text-[34px] font-medium leading-[1.18] tracking-[-0.02em] text-white">
             Calm, punctual dental care starts before you reach the chair.
           </p>
-          <ul className="mt-8 space-y-3 text-[15px] leading-[1.65] text-primary-foreground/90">
+          <ul className="mt-8 space-y-3 text-[15px] leading-[1.65] text-white/90">
             <li>Real-time 15-min slots</li>
             <li>Direct dentist schedule</li>
             <li>Asia/Manila clinic time</li>
           </ul>
         </div>
-        <AuthClinicPhoto className="max-w-sm" />
-        <p className="text-sm text-primary-foreground/80">Brightshine Dental Clinic</p>
+        <p className="relative text-sm text-white/80">Brightshine Dental Clinic</p>
       </section>
 
       <section className="flex min-h-screen flex-col px-4 py-6 sm:px-8 lg:col-span-7 lg:justify-center lg:px-12">
-        <div className="mb-6 flex items-center justify-between lg:hidden">
-          <BrightshineWordmark size="sm" />
-          <Link href="/" className="text-sm font-medium text-primary">
-            Back to Brightshine Dental
-          </Link>
+        <div className="relative mb-6 h-36 overflow-hidden rounded-2xl lg:hidden">
+          <img
+            src="/images/auth-clinic.jpg"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B2E2A]/80 to-[#0B2E2A]/45" />
+          <div className="relative flex h-full flex-col justify-end gap-2 px-4 py-4">
+            <BrightshineWordmark inverted size="sm" />
+            <Link href="/" className="text-sm font-medium text-white">
+              Back to Brightshine Dental
+            </Link>
+          </div>
         </div>
         <div className="mx-auto w-full max-w-md">
           <Link href="/" className="mb-6 hidden text-sm font-medium text-primary lg:inline-flex">

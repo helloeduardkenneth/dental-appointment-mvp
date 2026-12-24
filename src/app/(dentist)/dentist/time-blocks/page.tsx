@@ -14,6 +14,7 @@ import {
   getClinicTodayString,
 } from "@/lib/clinic-time";
 import { AppShell } from "@/components/app-shell";
+import { ClinicDateField } from "@/components/clinic-date-field";
 import { EmptyStateMark } from "@/components/clinic-art";
 import { getTimeBlockTypeLabel, TimeBlockBadge } from "@/components/status-badge";
 import { TimeBlockFormDialog } from "@/components/time-block-form-dialog";
@@ -22,7 +23,6 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function TimeBlocksContent() {
@@ -109,6 +109,9 @@ function TimeBlocksContent() {
               Block breaks, chair maintenance, or holidays on {formatClinicDateLong(date)}.
             </p>
           </div>
+          <span className="hidden rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:inline-flex">
+            Asia/Manila
+          </span>
           <div className="flex max-w-full flex-wrap items-center gap-2">
             <Button type="button" variant="outline" size="sm" aria-label="Previous day" onClick={() => setDate(addDaysToClinicDate(date, -1))}>
               <ChevronLeft className="h-4 w-4" />
@@ -125,13 +128,7 @@ function TimeBlocksContent() {
             <Button type="button" variant="outline" size="sm" aria-label="Next day" onClick={() => setDate(addDaysToClinicDate(date, 1))}>
               <ChevronRight className="h-4 w-4" />
             </Button>
-            <Input
-              type="date"
-              aria-label="Filter time blocks by date"
-              value={date}
-              onChange={(e) => e.target.value && setDate(e.target.value)}
-              className="h-10 w-auto"
-            />
+            <ClinicDateField label="Filter time blocks by date" value={date} onChange={setDate} />
             <Button
               type="button"
               onClick={() => {
@@ -199,18 +196,6 @@ function TimeBlocksContent() {
               <p className="mt-3 text-sm font-medium text-foreground">
                 No time blocks on {formatClinicDateLong(date)}.
               </p>
-              <Button
-                type="button"
-                variant="outline"
-                className="mt-4"
-                onClick={() => {
-                  setEditingBlock(null);
-                  setFormOpen(true);
-                }}
-              >
-                <Plus className="mr-1.5 h-4 w-4" />
-                Block time
-              </Button>
             </CardContent>
           </Card>
         ) : (
