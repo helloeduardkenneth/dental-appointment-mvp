@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrightshineWordmark } from "@/components/brightshine-mark";
-import { AuthTextureArt } from "@/components/clinic-art";
+import { AuthClinicPhoto } from "@/components/clinic-art";
 
 export function AuthFrame({
   title,
@@ -13,7 +13,7 @@ export function AuthFrame({
   children: ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-background lg:grid lg:grid-cols-12">
+    <main className="min-h-screen bg-[#F3F5F4] lg:grid lg:grid-cols-12">
       <section className="hidden bg-primary px-10 py-12 text-primary-foreground lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12">
         <BrightshineWordmark inverted size="lg" />
         <div>
@@ -26,7 +26,7 @@ export function AuthFrame({
             <li>Asia/Manila clinic time</li>
           </ul>
         </div>
-        <AuthTextureArt className="max-w-xs opacity-90" />
+        <AuthClinicPhoto className="max-w-sm" />
         <p className="text-sm text-primary-foreground/80">Brightshine Dental Clinic</p>
       </section>
 
@@ -41,7 +41,7 @@ export function AuthFrame({
           <Link href="/" className="mb-6 hidden text-sm font-medium text-primary lg:inline-flex">
             Back to Brightshine Dental
           </Link>
-          <div className="rounded-xl border border-border bg-card p-6 shadow-paper-sm sm:p-8">
+          <div className="rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-8">
             <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] text-foreground sm:text-[34px]">
               {title}
             </h1>

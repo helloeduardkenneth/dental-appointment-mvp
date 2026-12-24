@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Clock, RefreshCw } from "lucide-react";
 import type { AvailabilityResponseDto, DentistDto, ServiceDto } from "@dental/contracts";
-import { ClinicHeroArt, DentistAvatar } from "@/components/clinic-art";
+import { ClinicHeroPhoto, DentistAvatar } from "@/components/clinic-art";
 import { formatClinicDateLong, formatLocalHHmmTo12h, getClinicTodayString, addDaysToClinicDate } from "@/lib/clinic-time";
 import { apiFetch } from "@/lib/api-client";
 import { CLINIC_NAME } from "@/lib/clinic";
@@ -54,7 +54,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 bg-[#F3F5F4]/90 backdrop-blur-md">
         <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <Link href="/" aria-label={CLINIC_NAME} className="min-w-0">
             <BrightshineWordmark />
@@ -102,8 +102,8 @@ export default function HomePage() {
           </div>
 
           <aside className="space-y-4 lg:col-span-5">
-            <ClinicHeroArt />
-            <div className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm">
+            <ClinicHeroPhoto />
+            <div className="rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
             <h2 className="text-[22px] font-semibold tracking-[-0.015em]">
               Next available visit
             </h2>
@@ -125,7 +125,7 @@ export default function HomePage() {
               </p>
             )}
             </div>
-            <div className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
             <h2 className="text-[22px] font-semibold tracking-[-0.015em]">
               Clinic availability
             </h2>
@@ -133,7 +133,7 @@ export default function HomePage() {
               Mon–Sat · <span className="tabular-nums">9:00 AM–6:00 PM</span>
             </p>
             <p className="mt-1 text-sm text-muted-foreground">Asia/Manila (UTC+8)</p>
-            <div className="mt-5 space-y-2 border-t border-border/70 pt-5 text-sm text-foreground">
+            <div className="mt-5 space-y-2 pt-1 text-sm text-foreground">
               <p>Choose treatment</p>
               <p>Pick your dentist</p>
               <p>Lock in a 15-min slot</p>
@@ -143,7 +143,7 @@ export default function HomePage() {
           </aside>
         </section>
 
-        <section className="border-y border-border bg-card">
+        <section className="bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:grid-cols-3 sm:px-6">
             <div>
               <h2 className="font-display text-[22px] font-medium">Real-time 15-min slots</h2>
@@ -151,13 +151,13 @@ export default function HomePage() {
                 See open times as they change, without calling the front desk.
               </p>
             </div>
-            <div className="sm:border-l sm:border-border sm:pl-6">
+            <div className="sm:pl-6">
               <h2 className="font-display text-[22px] font-medium">Transparent 12h policy</h2>
               <p className="mt-2 max-w-[36ch] text-sm leading-[1.6] text-muted-foreground">
                 Reschedule or cancel online until 12 hours before your visit.
               </p>
             </div>
-            <div className="sm:border-l sm:border-border sm:pl-6">
+            <div className="sm:pl-6">
               <h2 className="font-display text-[22px] font-medium">Manila time</h2>
               <p className="mt-2 max-w-[36ch] text-sm leading-[1.6] text-muted-foreground">
                 Every slot is shown in Asia/Manila clinic time.
@@ -172,7 +172,7 @@ export default function HomePage() {
           </h2>
           <div className="mt-8">
             {servicesQuery.isLoading ? (
-              <div className="divide-y border-y border-border">
+              <div className="space-y-3">
                 {[1, 2, 3, 4].map((n) => (
                   <div key={n} className="flex items-center justify-between py-5">
                     <Skeleton className="h-5 w-48" />
@@ -189,7 +189,7 @@ export default function HomePage() {
                 </Button>
               </Alert>
             ) : !servicesQuery.data?.length ? (
-              <p className="rounded-xl border border-border bg-card px-5 py-6 text-sm text-muted-foreground">
+              <p className="rounded-2xl bg-white px-5 py-6 text-sm text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
                 Clinic schedule is being updated. Sign in or check back shortly.
               </p>
             ) : (
@@ -197,7 +197,7 @@ export default function HomePage() {
                 {servicesQuery.data.map((service) => (
                   <li
                     key={service.id}
-                    className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm"
+                    className="rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
                   >
                     <div className="flex items-start gap-3">
                       <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E7F3F1] text-[#0F5C54]">
@@ -257,7 +257,7 @@ export default function HomePage() {
                 </Button>
               </Alert>
             ) : !dentistsQuery.data?.length ? (
-              <p className="rounded-xl border border-border bg-card px-5 py-6 text-sm text-muted-foreground">
+              <p className="rounded-2xl bg-white px-5 py-6 text-sm text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
                 Clinic schedule is being updated. Sign in or check back shortly.
               </p>
             ) : (
@@ -265,7 +265,7 @@ export default function HomePage() {
                 {dentistsQuery.data.map((dentist) => (
                   <li
                     key={dentist.id}
-                    className="flex items-center gap-4 rounded-xl border border-border bg-card p-5 shadow-paper-xs"
+                    className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
                   >
                     <DentistAvatar name={dentist.displayName} />
                     <div className="min-w-0 flex-1">
@@ -316,7 +316,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-border px-4 py-8 text-sm text-muted-foreground sm:px-6">
+      <footer className="px-4 py-8 text-sm text-muted-foreground sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span>{CLINIC_NAME}</span>
           <span>Clinic time Asia/Manila (UTC+8)</span>

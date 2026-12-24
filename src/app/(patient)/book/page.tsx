@@ -173,12 +173,12 @@ function BookWizardContent() {
                     if (item.n < step) updateParams({ step: String(item.n) });
                   }}
                   className={cn(
-                    "flex min-h-[40px] items-center gap-1 rounded-full border px-2 py-1 sm:gap-1.5 sm:px-3",
+                    "flex min-h-[40px] items-center gap-1 rounded-full px-2 py-1 sm:gap-1.5 sm:px-3",
                     visualStep === item.n
-                      ? "border-primary bg-primary text-primary-foreground"
+                      ? "border border-primary bg-primary text-primary-foreground"
                       : visualStep > item.n
                       ? "border-transparent bg-accent text-accent-foreground"
-                      : "border-border bg-card text-muted-foreground"
+                      : "bg-white text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
                   )}
                 >
                   {visualStep > item.n ? <Check className="h-3.5 w-3.5" /> : <span>{item.n}</span>}
@@ -201,7 +201,7 @@ function BookWizardContent() {
                   {servicesQuery.isLoading ? (
                     <div className="grid gap-3 sm:grid-cols-2">
                       {[1, 2, 3, 4].map((n) => (
-                        <div key={n} className="rounded-lg border p-4">
+                        <div key={n} className="rounded-2xl bg-[#F3F5F4] p-4">
                           <Skeleton className="h-5 w-2/3" />
                           <Skeleton className="mt-2 h-4 w-16" />
                           <Skeleton className="mt-2 h-4 w-full" />
@@ -248,10 +248,10 @@ function BookWizardContent() {
                               updateParams({ service: svc.id, step: "2" });
                             }}
                             className={cn(
-                              "rounded-lg border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              "rounded-2xl p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                               selected
-                                ? "border-primary bg-accent/60 ring-1 ring-primary"
-                                : "border-border bg-card hover:border-primary/50 hover:shadow-paper-sm"
+                                ? "border border-primary bg-accent/60"
+                                : "bg-[#F3F5F4] hover:bg-accent/40"
                             )}
                           >
                             <p className="font-semibold text-foreground">{svc.name}</p>
@@ -293,7 +293,7 @@ function BookWizardContent() {
                   {dentistsQuery.isLoading ? (
                     <div className="grid gap-3 sm:grid-cols-2">
                       {[1, 2].map((n) => (
-                        <div key={n} className="rounded-lg border p-4">
+                        <div key={n} className="rounded-2xl bg-[#F3F5F4] p-4">
                           <Skeleton className="h-5 w-1/2" />
                           <Skeleton className="mt-2 h-4 w-2/3" />
                         </div>
@@ -339,10 +339,10 @@ function BookWizardContent() {
                               updateParams({ dentist: doc.id, step: "3" });
                             }}
                             className={cn(
-                              "rounded-lg border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              "rounded-2xl p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                               selected
-                                ? "border-primary bg-accent/60 ring-1 ring-primary"
-                                : "border-border bg-card hover:border-primary/50 hover:shadow-paper-sm"
+                                ? "border border-primary bg-accent/60"
+                                : "bg-[#F3F5F4] hover:bg-accent/40"
                             )}
                           >
                             <div className="flex items-center gap-3">

@@ -95,7 +95,7 @@ export function SlotGrid({
       )}
 
       {slots.length === 0 || availableCount === 0 ? (
-        <div className="rounded-lg border border-dashed bg-muted/30 p-6 text-center">
+        <div className="rounded-2xl bg-[#F3F5F4] p-6 text-center">
           <p className="text-sm font-medium text-foreground">
             No available times on {dateLabel}.
           </p>
@@ -133,12 +133,12 @@ export function SlotGrid({
                         aria-pressed={isSelected}
                         onClick={() => onSelect(slot)}
                         className={cn(
-                          "flex min-h-[44px] flex-col items-center justify-center rounded-lg border px-2 py-1.5 text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "flex min-h-[44px] flex-col items-center justify-center rounded-lg px-2 py-1.5 text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           isSelected
-                            ? "border-primary bg-primary text-primary-foreground"
+                            ? "border border-primary bg-primary text-primary-foreground"
                             : disabled
-                            ? "cursor-not-allowed border-border/60 bg-muted/70 text-muted-foreground/60 line-through"
-                            : "border-border bg-card text-foreground hover:border-primary hover:bg-accent/60"
+                            ? "cursor-not-allowed bg-muted/70 text-muted-foreground/60 line-through"
+                            : "bg-[#F3F5F4] text-foreground hover:bg-accent/60"
                         )}
                       >
                         <span>{formatLocalHHmmTo12h(slot.localStart)}</span>

@@ -21,7 +21,7 @@ import {
 } from "@/lib/clinic-time";
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
-import { EmptyStateArt } from "@/components/clinic-art";
+import { EmptyStateMark } from "@/components/clinic-art";
 import { StatusBadge, TimeBlockBadge } from "@/components/status-badge";
 import { TimeBlockFormDialog } from "@/components/time-block-form-dialog";
 import { useToast } from "@/components/toast-provider";
@@ -166,7 +166,7 @@ function DentistDailyBoardContent() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-slate-200/80 bg-white px-3 py-1 text-xs font-medium text-muted-foreground">
+            <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
               Asia/Manila
             </span>
             <Button type="button" onClick={() => setBlockModalOpen(true)}>
@@ -193,7 +193,7 @@ function DentistDailyBoardContent() {
               ).toFixed(1),
             ],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm">
+            <div key={String(label)} className="rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
               <p className="text-xs font-medium text-muted-foreground">{label}</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
             </div>
@@ -239,7 +239,7 @@ function DentistDailyBoardContent() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]">
-        <div>
+        <div className="rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-5">
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4].map((n) => (
@@ -268,9 +268,8 @@ function DentistDailyBoardContent() {
             </Button>
           </Alert>
         ) : rows.length === 0 ? (
-          <Card>
-            <CardContent className="py-10 text-center">
-              <EmptyStateArt kind="board" />
+          <div className="py-8 text-center">
+              <EmptyStateMark kind="board" />
               <p className="mt-3 text-sm font-medium text-foreground">
                 No appointments or time blocks on {formatClinicDateLong(date)}.
               </p>
@@ -283,15 +282,14 @@ function DentistDailyBoardContent() {
                 <Plus className="mr-1.5 h-4 w-4" />
                 Block time
               </Button>
-            </CardContent>
-          </Card>
+          </div>
         ) : (
           <div className="space-y-3">
             {rows.map((row) => {
               if (row.kind === "time_block") {
                 const b = row.data;
                 return (
-                  <Card key={`tb-${b.id}`} className="border-dashed bg-muted/40">
+                  <Card key={`tb-${b.id}`} className="border-l-4 border-l-[#C4A15A] bg-[#F3F5F4] shadow-none">
                     <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                       <div>
                         <p className="text-sm font-bold tabular-nums text-foreground">
@@ -320,7 +318,15 @@ function DentistDailyBoardContent() {
               return (
                 <Card
                   key={`appt-${appt.id}`}
-                  className={cn(isFocused && "ring-2 ring-primary")}
+                  className={cn(
+                    "border-l-4 bg-[#F3F5F4] shadow-none",
+                    appt.status === "PENDING" && "border-l-[#C4A15A]",
+                    appt.status === "CONFIRMED" && "border-l-[#0F5C54]",
+                    appt.status === "COMPLETED" && "border-l-slate-400",
+                    appt.status === "NO_SHOW" && "border-l-[#8C1D30]",
+                    appt.status === "CANCELLED" && "border-l-slate-300",
+                    isFocused && "ring-2 ring-primary"
+                  )}
                 >
                   <CardContent className="space-y-3 p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">

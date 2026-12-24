@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 90 11% 97%;
+    --background: 150 9% 96%;
     --foreground: 160 10% 12%;
     --card: 0 0% 100%;
     --card-foreground: 40 6% 10%;
@@ -41,7 +41,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-[#F3F5F4] text-foreground font-sans antialiased;
     caret-color: hsl(var(--primary));
   }
 

@@ -14,7 +14,7 @@ import {
   getClinicTodayString,
 } from "@/lib/clinic-time";
 import { AppShell } from "@/components/app-shell";
-import { EmptyStateArt } from "@/components/clinic-art";
+import { EmptyStateMark } from "@/components/clinic-art";
 import { getTimeBlockTypeLabel, TimeBlockBadge } from "@/components/status-badge";
 import { TimeBlockFormDialog } from "@/components/time-block-form-dialog";
 import { useToast } from "@/components/toast-provider";
@@ -194,8 +194,8 @@ function TimeBlocksContent() {
           </Alert>
         ) : !blocksQuery.data?.length ? (
           <Card>
-            <CardContent className="py-10 text-center">
-              <EmptyStateArt kind="blocks" />
+            <CardContent className="px-5 pb-10 pt-10 text-center sm:px-6 sm:pt-10">
+              <EmptyStateMark kind="blocks" />
               <p className="mt-3 text-sm font-medium text-foreground">
                 No time blocks on {formatClinicDateLong(date)}.
               </p>

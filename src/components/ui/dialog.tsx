@@ -44,7 +44,7 @@ export function Dialog({
     >
       <div
         className={cn(
-          "max-h-[90vh] w-full overflow-y-auto rounded-t-xl border border-border bg-card p-6 shadow-paper-lg animate-in fade-in-0 zoom-in-[0.98] slide-in-from-bottom-2 duration-200 sm:rounded-xl",
+          "max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)] animate-in fade-in-0 zoom-in-[0.98] slide-in-from-bottom-2 duration-200 sm:rounded-2xl",
           maxWidthClassName
         )}
       >

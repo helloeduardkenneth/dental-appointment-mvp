@@ -79,7 +79,7 @@ export default function BookingConfirmedPage() {
               )}
             </CardHeader>
             <CardContent className="space-y-4">
-              <dl className="divide-y border-y border-border text-sm">
+              <dl className="space-y-1 text-sm">
                 <div className="flex justify-between gap-4 px-4 py-3">
                   <dt className="text-muted-foreground">Service</dt>
                   <dd className="font-medium text-right">{query.data.serviceName}</dd>

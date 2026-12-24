@@ -106,8 +106,8 @@ export function AppShell({
   const isDentist = requiredRole === "DENTIST";
 
   return (
-    <div className="min-h-screen bg-background pb-24 md:pb-8">
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
+    <div className={cn("min-h-screen bg-[#F3F5F4] pb-24", isDentist ? "lg:pb-0" : "md:pb-8")}>
+      <header className="sticky top-0 z-30 bg-[#F3F5F4]/90 backdrop-blur-md">
         <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-6">
             <Link
@@ -152,7 +152,7 @@ export function AppShell({
           <div className="flex items-center gap-3">
             <span
               title="All times are clinic time, Asia/Manila (UTC+8)"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface-subtle px-3 py-1 text-xs font-medium text-muted-foreground"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
             >
               <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span className="hidden md:inline">Clinic · Asia/Manila (UTC+8)</span>
@@ -181,9 +181,9 @@ export function AppShell({
         </div>
       </header>
 
-      <div className={cn(isDentist && "lg:flex")}>
+      <div className={cn(isDentist && "lg:flex lg:min-h-[calc(100vh-4rem)]")}>
         {isDentist && (
-          <aside className="hidden w-60 shrink-0 border-r border-slate-200/80 bg-white lg:flex lg:flex-col">
+          <aside className="hidden w-60 shrink-0 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:flex lg:flex-col">
             <nav aria-label="Staff" className="flex flex-1 flex-col gap-1 p-4">
               {navItems.map((item) => {
                 const active =
@@ -207,7 +207,7 @@ export function AppShell({
                 );
               })}
             </nav>
-            <div className="flex items-center gap-3 border-t border-slate-200/80 p-4">
+            <div className="flex items-center gap-3 p-4">
               <DentistAvatar name={user.name} className="h-10 w-10" />
               <div>
                 <p className="text-sm font-semibold text-foreground">{user.name}</p>
