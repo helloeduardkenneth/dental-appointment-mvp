@@ -402,10 +402,10 @@ export default function HomePage() {
                     key={dentist.id}
                     className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
                   >
-                    <div className="bg-white px-4 pt-4">
+                    <div className="aspect-[4/3] h-64 w-full overflow-hidden">
                       <DentistPortrait name={dentist.displayName} />
                     </div>
-                    <div className="p-6">
+                    <div className="p-5 sm:p-6">
                       <p className="text-xl font-semibold tracking-[-0.02em] text-foreground">{dentist.displayName}</p>
                       <p className="mt-1 text-sm text-muted-foreground">
                         {dentist.specialty || "General Dentistry"}
