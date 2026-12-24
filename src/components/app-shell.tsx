@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/toast-provider";
-import { BrightshineMark, BrightshineWordmark } from "@/components/brightshine-mark";
+import { BrightshineLogo, BrightshineWordmark } from "@/components/brightshine-mark";
 import { DentistAvatar } from "@/components/clinic-art";
 
 export function useCurrentUser() {
@@ -187,8 +187,8 @@ export function AppShell({
           <aside className="hidden w-60 shrink-0 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
             <div className="px-4 pb-2 pt-5">
               <Link href="/dentist" className="flex items-center gap-2">
-                <BrightshineMark />
-                <span className="whitespace-nowrap text-[13px] font-medium leading-tight text-foreground">
+                <BrightshineLogo className="h-7 w-7" />
+                <span className="whitespace-nowrap text-[13px] font-semibold tracking-[-0.02em] leading-tight text-foreground">
                   Brightshine Dental · Staff
                 </span>
               </Link>
