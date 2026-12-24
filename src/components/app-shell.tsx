@@ -79,8 +79,8 @@ export function AppShell({
 
   if (isLoading || !user || user.role !== requiredRole) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="border-b border-border/80 px-4 py-4 sm:px-6">
+      <div className="min-h-screen bg-[#F3F5F4]">
+        <div className="px-4 py-4 sm:px-6">
           <Skeleton className="h-9 w-56" />
         </div>
         <div className="mx-auto max-w-5xl space-y-4 px-4 py-8 sm:px-6">
@@ -135,7 +135,7 @@ export function AppShell({
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "rounded-md px-3.5 py-2 text-sm transition-colors",
+                      "inline-flex min-h-11 items-center rounded-md px-3.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active
                         ? "bg-accent font-semibold text-accent-foreground"
                         : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
@@ -206,7 +206,7 @@ export function AppShell({
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-2 rounded-lg px-3 py-2 text-sm",
+                      "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active
                         ? "bg-[#E7F3F1] font-semibold text-[#0F5C54]"
                         : "text-muted-foreground hover:bg-muted"
@@ -240,7 +240,7 @@ export function AppShell({
             </div>
           </aside>
         )}
-        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+        <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
       </div>
 
       <nav

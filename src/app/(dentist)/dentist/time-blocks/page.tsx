@@ -113,7 +113,7 @@ function TimeBlocksContent() {
             Asia/Manila
           </span>
           <div className="flex max-w-full flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" size="sm" aria-label="Previous day" onClick={() => setDate(addDaysToClinicDate(date, -1))}>
+            <Button type="button" variant="outline" size="sm" className="min-w-11" aria-label="Previous day" onClick={() => setDate(addDaysToClinicDate(date, -1))}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <Button
@@ -125,7 +125,7 @@ function TimeBlocksContent() {
             >
               Today
             </Button>
-            <Button type="button" variant="outline" size="sm" aria-label="Next day" onClick={() => setDate(addDaysToClinicDate(date, 1))}>
+            <Button type="button" variant="outline" size="sm" className="min-w-11" aria-label="Next day" onClick={() => setDate(addDaysToClinicDate(date, 1))}>
               <ChevronRight className="h-4 w-4" />
             </Button>
             <ClinicDateField label="Filter time blocks by date" value={date} onChange={setDate} />

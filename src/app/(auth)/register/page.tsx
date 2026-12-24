@@ -106,10 +106,11 @@ export default function RegisterPage() {
                 required
                 disabled={registerMutation.isPending}
                 aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "register-name-error" : undefined}
                 {...register("name")}
               />
               {errors.name && (
-                <p className="text-xs text-destructive">{errors.name.message}</p>
+                <p id="register-name-error" className="text-xs text-destructive">{errors.name.message}</p>
               )}
             </div>
 
@@ -122,13 +123,14 @@ export default function RegisterPage() {
                 required
                 disabled={registerMutation.isPending}
                 aria-invalid={Boolean(errors.email || duplicateEmail)}
+                aria-describedby={errors.email || duplicateEmail ? "register-email-error" : undefined}
                 {...register("email")}
               />
               {errors.email && (
-                <p className="text-xs text-destructive">{errors.email.message}</p>
+                <p id="register-email-error" className="text-xs text-destructive">{errors.email.message}</p>
               )}
               {duplicateEmail && (
-                <p className="text-xs text-destructive">
+                <p id="register-email-error" className="text-xs text-destructive">
                   An account with this email already exists.{" "}
                   <Link
                     href={`/login?email=${encodeURIComponent(duplicateEmail)}`}
@@ -151,7 +153,8 @@ export default function RegisterPage() {
                   required
                   disabled={registerMutation.isPending}
                   aria-invalid={Boolean(errors.password)}
-                  className="pr-10"
+                  aria-describedby={errors.password ? "register-password-error" : "register-password-hint"}
+                  className="pr-12"
                   {...register("password")}
                 />
                 <button
@@ -159,14 +162,14 @@ export default function RegisterPage() {
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+                  className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-              <p className="text-xs text-muted-foreground">At least 8 characters</p>
+              <p id="register-password-hint" className="text-xs text-muted-foreground">At least 8 characters</p>
               {errors.password && (
-                <p className="text-xs text-destructive">{errors.password.message}</p>
+                <p id="register-password-error" className="text-xs text-destructive">{errors.password.message}</p>
               )}
             </div>
 

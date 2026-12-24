@@ -12,7 +12,7 @@ export function AuthFrame({
   children: ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-[#F3F5F4] lg:grid lg:grid-cols-12">
+    <main id="main" className="min-h-screen bg-[#F3F5F4] lg:grid lg:grid-cols-12">
       <section className="relative hidden min-h-screen overflow-hidden lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12">
         <img
           src="/images/auth-clinic.jpg"
@@ -46,13 +46,13 @@ export function AuthFrame({
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B2E2A]/80 to-[#0B2E2A]/45" />
           <div className="relative flex h-full flex-col justify-end gap-2 px-4 py-4">
             <BrightshineWordmark inverted size="sm" />
-            <Link href="/" className="text-sm font-medium text-white">
+            <Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-white">
               Back to Brightshine Dental
             </Link>
           </div>
         </div>
         <div className="mx-auto w-full max-w-md">
-          <Link href="/" className="mb-6 hidden text-sm font-medium text-primary lg:inline-flex">
+          <Link href="/" className="mb-6 hidden min-h-11 items-center text-sm font-medium text-primary lg:inline-flex">
             Back to Brightshine Dental
           </Link>
           <div className="rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-8">

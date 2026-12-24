@@ -61,11 +61,11 @@ export default function HomePage() {
           <Link href="/" aria-label={CLINIC_NAME} className="min-w-0">
             <BrightshineWordmark />
           </Link>
-          <nav className="hidden items-center gap-5 text-sm font-medium text-muted-foreground md:flex">
-            <a href="#services" className="hover:text-foreground">
+          <nav aria-label="Clinic sections" className="hidden items-center gap-1 text-sm font-medium text-muted-foreground md:flex">
+            <a href="#services" className="inline-flex min-h-11 items-center rounded-md px-3 hover:text-foreground">
               Services
             </a>
-            <a href="#team" className="hover:text-foreground">
+            <a href="#team" className="inline-flex min-h-11 items-center rounded-md px-3 hover:text-foreground">
               Our Team
             </a>
           </nav>
@@ -73,14 +73,28 @@ export default function HomePage() {
             <Button asChild variant="ghost" size="sm">
               <Link href={me?.user ? portalHref : "/login"}>{portalLabel}</Link>
             </Button>
-            <Button asChild size="sm" className="min-h-[40px]">
+            <Button asChild size="sm">
               <Link href={me?.user?.role === "PATIENT" ? "/book" : "/login?next=/book"}>Book</Link>
             </Button>
           </div>
         </div>
+        <nav aria-label="Clinic sections" className="mx-auto flex max-w-6xl gap-2 px-4 pb-3 md:hidden sm:px-6">
+          <a
+            href="#services"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-white px-3 text-sm font-medium text-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
+          >
+            Services
+          </a>
+          <a
+            href="#team"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-white px-3 text-sm font-medium text-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
+          >
+            Our Team
+          </a>
+        </nav>
       </header>
 
-      <main>
+      <main id="main">
         <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20 lg:px-8">
           <div className="relative min-h-[480px] overflow-hidden rounded-3xl lg:min-h-[540px]">
             <img

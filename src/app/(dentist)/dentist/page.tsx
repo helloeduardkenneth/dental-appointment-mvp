@@ -285,6 +285,7 @@ function DentistDailyBoardContent() {
             variant="outline"
             size="sm"
             aria-label="Previous day"
+            className="min-w-11"
             onClick={() => setDate(addDaysToClinicDate(date, -1))}
           >
             <ChevronLeft className="h-4 w-4" />
@@ -303,6 +304,7 @@ function DentistDailyBoardContent() {
             variant="outline"
             size="sm"
             aria-label="Next day"
+            className="min-w-11"
             onClick={() => setDate(addDaysToClinicDate(date, 1))}
           >
             <ChevronRight className="h-4 w-4" />

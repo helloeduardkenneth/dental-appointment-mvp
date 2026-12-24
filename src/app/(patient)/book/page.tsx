@@ -170,7 +170,7 @@ function BookWizardContent() {
                     if (item.n < step) updateParams({ step: String(item.n) });
                   }}
                   className={cn(
-                    "flex min-h-[40px] items-center gap-1 rounded-full px-2 py-1 sm:gap-1.5 sm:px-3",
+                    "flex min-h-11 items-center gap-1 rounded-full px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-1.5 sm:px-3",
                     visualStep === item.n
                       ? "border border-primary bg-primary text-primary-foreground"
                       : visualStep > item.n

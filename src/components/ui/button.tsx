@@ -17,9 +17,9 @@ const buttonVariants = cva(
         "ghost-destructive": "text-destructive hover:bg-[#FCECEF]",
       },
       size: {
-        default: "h-10 min-h-[40px] px-4 py-2",
-        sm: "h-9 min-h-[36px] rounded-md px-3",
-        lg: "h-11 min-h-[44px] rounded-md px-8",
+        default: "h-11 min-h-[44px] px-4 py-2",
+        sm: "h-11 min-h-[44px] rounded-md px-3",
+        lg: "h-12 min-h-[48px] rounded-md px-8",
       },
     },
     defaultVariants: {
