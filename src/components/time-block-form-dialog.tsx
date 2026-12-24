@@ -231,7 +231,7 @@ export function TimeBlockFormDialog({
               value={type}
               disabled={mutation.isPending}
               onChange={(e) => setType(e.target.value as TimeBlockType)}
-              className="flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
             >
               {BLOCK_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -250,7 +250,7 @@ export function TimeBlockFormDialog({
               value={startTime}
               disabled={mutation.isPending}
               onChange={(e) => setStartTime(e.target.value)}
-              className="flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
             >
               {TIME_OPTIONS.map((t) => (
                 <option key={t} value={t}>
@@ -267,7 +267,7 @@ export function TimeBlockFormDialog({
               value={endTime}
               disabled={mutation.isPending}
               onChange={(e) => setEndTime(e.target.value)}
-              className="flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
             >
               {TIME_OPTIONS.map((t) => (
                 <option key={t} value={t}>

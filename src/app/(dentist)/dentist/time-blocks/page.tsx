@@ -106,7 +106,7 @@ function TimeBlocksContent() {
             </h1>
             <button
               type="button"
-              className="inline-flex h-10 shrink-0 items-center rounded-full bg-[#0F5C54] px-4 text-sm font-medium text-white"
+              className="inline-flex h-11 shrink-0 items-center rounded-full bg-[#0F5C54] px-4 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
               onClick={() => {
                 setEditingBlock(null);
                 setFormOpen(true);
@@ -116,7 +116,7 @@ function TimeBlocksContent() {
               Block time
             </button>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             Block breaks, chair maintenance, or holidays.
           </p>
         </div>

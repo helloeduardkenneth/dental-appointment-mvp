@@ -133,7 +133,7 @@ export function SlotGrid({
                         aria-pressed={isSelected}
                         onClick={() => onSelect(slot)}
                         className={cn(
-                          "flex min-h-[44px] flex-col items-center justify-center rounded-lg px-2 py-1.5 text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "flex min-h-[44px] flex-col items-center justify-center rounded-lg px-2 py-1.5 text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2",
                           isSelected
                             ? "border border-primary bg-primary text-primary-foreground"
                             : disabled

@@ -293,3 +293,97 @@ jobs:
 
       - name: Build (Next.js)
         run: pnpm build
+
+  # ------------------------------------------------------------------
+  # 5. Vitest component tests + Playwright layout / WCAG 2.1 AA
+  # ------------------------------------------------------------------
+  layout-wcag:
+    name: Layout and WCAG
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [static-checks]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dental
+          POSTGRES_PASSWORD: ci_password_not_secret
+          POSTGRES_DB: dental_mvp_test
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+          TZ: UTC
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dental -d dental_mvp_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://dental:ci_password_not_secret@localhost:5432/dental_mvp_test?schema=public
+      CLINIC_TIMEZONE: Asia/Manila
+      TZ: UTC
+      SESSION_SECRET: ci-only-dummy-session-secret-not-for-production-use
+      SESSION_COOKIE_SECURE: "false"
+      BRIGHTSHINE_STAFF_ACCESS: ci-staff-access-not-for-production
+      BRIGHTSHINE_DEMO_PATIENT_ACCESS: ci-demo-patient-access-not-for-production
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Enable btree_gist
+        run: psql "postgresql://dental:ci_password_not_secret@localhost:5432/dental_mvp_test" -v ON_ERROR_STOP=1 -f infra/postgres/init/01-extensions.sql
+
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
+      - name: Build workspace packages
+        run: pnpm -r --filter './packages/*' build
+
+      - name: Apply migrations
+        run: pnpm --filter @dental/db exec prisma migrate deploy --schema=prisma/schema.prisma
+
+      - name: Seed clinic data
+        run: pnpm db:seed
+
+      - name: Vitest
+        run: pnpm test
+
+      - name: Production build
+        run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Playwright layout and WCAG
+        env:
+          PLAYWRIGHT_SKIP_WEBSERVER: "1"
+        run: |
+          set -euo pipefail
+          pnpm start --hostname 127.0.0.1 --port 3000 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/v1/health >/dev/null; then
+              break
+            fi
+            if [ "$i" -eq 30 ]; then
+              echo "Server did not become ready"
+              exit 1
+            fi
+            sleep 2
+          done
+          pnpm test:e2e

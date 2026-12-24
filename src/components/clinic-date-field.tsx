@@ -17,7 +17,7 @@ export function ClinicDateField({
   return (
     <label
       className={cn(
-        "relative inline-flex min-h-11 cursor-pointer items-center rounded-md border border-input bg-white px-3 text-sm font-medium tabular-nums text-foreground focus-within:ring-2 focus-within:ring-ring",
+        "relative inline-flex min-h-11 cursor-pointer items-center rounded-md border border-input bg-white px-3 text-sm font-medium tabular-nums text-foreground focus-within:ring-2 focus-within:ring-[#0F5C54] focus-within:ring-offset-2",
         className
       )}
     >

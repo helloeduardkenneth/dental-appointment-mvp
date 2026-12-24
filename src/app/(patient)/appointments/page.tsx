@@ -239,7 +239,7 @@ function PatientAppointmentsContent() {
               aria-selected={tab === item.id}
               onClick={() => router.replace(`/appointments?tab=${item.id}`)}
               className={cn(
-                "min-h-11 rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "min-h-11 rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2",
                 tab === item.id
                   ? "bg-card text-foreground shadow-paper-xs"
                   : "text-muted-foreground hover:text-foreground"

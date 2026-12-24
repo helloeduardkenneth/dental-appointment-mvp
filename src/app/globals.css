@@ -61,7 +61,7 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid #0f5c54;
     outline-offset: 2px;
   }
 

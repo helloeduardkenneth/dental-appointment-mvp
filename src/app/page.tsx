@@ -78,20 +78,20 @@ export default function HomePage() {
       <header className="sticky top-0 z-40">
         <div className="bg-[#F3F5F4]/90 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-            <Link href="/" aria-label={CLINIC_NAME} className="flex min-w-0 items-center gap-2 md:hidden">
-              <BrightshineLogo className="h-7 w-7" />
+            <Link href="/" aria-label={CLINIC_NAME} className="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2 md:hidden">
+              <BrightshineLogo className="h-7 w-7 shrink-0" />
               <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.02em] text-foreground">
                 Brightshine Dental
               </span>
             </Link>
-            <Link href="/" aria-label={CLINIC_NAME} className="hidden min-w-0 md:block">
+            <Link href="/" aria-label={CLINIC_NAME} className="hidden min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2 md:block">
               <BrightshineWordmark />
             </Link>
             <nav aria-label="Clinic sections" className="hidden items-center gap-1 text-sm font-medium text-muted-foreground md:flex">
-              <a href="#services" className="inline-flex min-h-11 items-center rounded-md px-3 hover:text-foreground">
+              <a href="#services" className="inline-flex min-h-11 items-center rounded-md px-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2">
                 Services
               </a>
-              <a href="#team" className="inline-flex min-h-11 items-center rounded-md px-3 hover:text-foreground">
+              <a href="#team" className="inline-flex min-h-11 items-center rounded-md px-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2">
                 Our Team
               </a>
             </nav>
@@ -106,7 +106,7 @@ export default function HomePage() {
             <div className="flex items-center gap-2 md:hidden">
               <Link
                 href={bookHref("/book")}
-                className="inline-flex h-9 items-center rounded-xl bg-[#0F5C54] px-3.5 text-sm font-medium text-white"
+                className="inline-flex h-11 shrink-0 items-center rounded-xl bg-[#0F5C54] px-3.5 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2 max-[359px]:hidden"
               >
                 Book
               </Link>
@@ -116,7 +116,7 @@ export default function HomePage() {
                 aria-expanded={menuOpen}
                 aria-controls="mobile-nav-drawer"
                 onClick={() => setMenuOpen((open) => !open)}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
               >
                 {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
               </button>
@@ -138,28 +138,28 @@ export default function HomePage() {
               <nav aria-label="Mobile" className="flex flex-col">
                 <a
                   href="/#services"
-                  className="inline-flex min-h-12 items-center text-base font-medium text-slate-900"
+                  className="inline-flex min-h-12 items-center text-base font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
                   onClick={() => setMenuOpen(false)}
                 >
                   Services
                 </a>
                 <a
                   href="/#team"
-                  className="inline-flex min-h-12 items-center text-base font-medium text-slate-900"
+                  className="inline-flex min-h-12 items-center text-base font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
                   onClick={() => setMenuOpen(false)}
                 >
                   Our Team
                 </a>
                 <Link
                   href={signInHref}
-                  className="inline-flex min-h-12 items-center text-base font-medium text-slate-900"
+                  className="inline-flex min-h-12 items-center text-base font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
                   onClick={() => setMenuOpen(false)}
                 >
                   {portalLabel}
                 </Link>
                 <Link
                   href={bookHref("/book")}
-                  className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#0F5C54] px-4 text-sm font-medium text-white"
+                  className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#0F5C54] px-4 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
                   onClick={() => setMenuOpen(false)}
                 >
                   Book Appointment
@@ -177,13 +177,13 @@ export default function HomePage() {
               alt=""
               className="absolute inset-0 h-full w-full object-cover object-[50%_65%] md:object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0B2E2A]/85 via-[#0B2E2A]/60 to-[#0B2E2A]/25" />
-            <div className="relative mx-auto grid min-h-[480px] max-w-6xl items-center gap-8 px-5 py-12 sm:px-6 md:py-20 lg:min-h-[540px] lg:grid-cols-12 lg:px-8">
+            <div className="absolute inset-0 bg-[#0B2E2A]/75" />
+            <div className="relative mx-auto grid min-h-[480px] w-full min-w-0 max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 md:py-20 lg:min-h-[540px] lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
             <h1 className="max-w-[16ch] text-balance font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.025em] text-white">
               Thoughtful dental care, scheduled without the back-and-forth.
             </h1>
-            <p className="mt-5 max-w-[54ch] text-pretty text-[15px] leading-[1.6] text-white/90 sm:text-base">
+            <p className="mt-5 max-w-[54ch] text-pretty text-[15px] leading-[1.6] text-white sm:text-base">
               Book cleanings, checkups, and restorative care in 15-minute real-time slots,
               confirmed directly with your dentist.
             </p>

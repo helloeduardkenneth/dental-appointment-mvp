@@ -199,7 +199,7 @@ function DentistDailyBoardContent() {
           </h1>
           <button
             type="button"
-            className="inline-flex h-10 shrink-0 items-center rounded-full bg-[#0F5C54] px-4 text-sm font-medium text-white"
+            className="inline-flex h-11 shrink-0 items-center rounded-full bg-[#0F5C54] px-4 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
             onClick={() => {
               setBlockStartTime("12:00");
               setBlockEndTime("13:00");
@@ -330,7 +330,7 @@ function DentistDailyBoardContent() {
                       {hourRows.length === 0 ? (
                         <button
                           type="button"
-                          className="flex min-h-[52px] w-full items-center rounded-xl bg-[#F3F5F4] px-3 text-left text-sm text-muted-foreground hover:bg-[#EAF4F2]"
+                          className="flex min-h-[52px] w-full items-center rounded-xl bg-[#F3F5F4] px-3 text-left text-sm text-muted-foreground hover:bg-[#EAF4F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
                           onClick={() => {
                             const start = `${String(hour).padStart(2, "0")}:00`;
                             const endHour = hour + 1;

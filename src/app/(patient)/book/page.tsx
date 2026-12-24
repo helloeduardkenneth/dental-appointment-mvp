@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, Loader2, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, RefreshCw } from "lucide-react";
 import type {
   AppointmentDto,
   AvailabilityResponseDto,
@@ -23,6 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
 import { DentistAvatar } from "@/components/clinic-art";
+import { BookingStepper } from "@/components/booking-stepper";
 import { PatientPhotoHeader } from "@/components/patient-photo-header";
 import { SlotGrid } from "@/components/slot-grid";
 import { useToast } from "@/components/toast-provider";
@@ -153,48 +154,21 @@ function BookWizardContent() {
         title="Book an appointment"
         subtitle="Select your treatment, dentist, and preferred Manila time slot."
       />
-      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex justify-end">
-          <ol className="flex max-w-full flex-wrap items-center gap-1.5 text-xs font-medium" aria-label="Booking progress">
-            {[
-              { n: 1, label: "Service" },
-              { n: 2, label: "Dentist" },
-              { n: 3, label: "Date & time" },
-              { n: 4, label: "Confirm" },
-            ].map((item) => (
-              <li key={item.n}>
-                <button
-                  type="button"
-                  disabled={item.n > visualStep || item.n === 4}
-                  onClick={() => {
-                    if (item.n < step) updateParams({ step: String(item.n) });
-                  }}
-                  className={cn(
-                    "flex min-h-11 items-center gap-1 rounded-full px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-1.5 sm:px-3",
-                    visualStep === item.n
-                      ? "border border-primary bg-primary text-primary-foreground"
-                      : visualStep > item.n
-                      ? "border-transparent bg-accent text-accent-foreground"
-                      : "bg-white text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
-                  )}
-                >
-                  {visualStep > item.n ? <Check className="h-3.5 w-3.5" /> : <span>{item.n}</span>}
-                  <span>{item.label}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        <BookingStepper
+          currentStep={visualStep}
+          onSelectStep={(nextStep) => updateParams({ step: String(nextStep) })}
+        />
 
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-2">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-3">
+          <div className="min-w-0 space-y-4 lg:col-span-2">
             {/* Step 1: Service Picker */}
             {step === 1 && (
               <Card className="bg-transparent shadow-none">
-                <CardHeader>
+                <CardHeader className="px-0 sm:px-0">
                   <CardTitle>Choose a service</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 px-0 sm:px-0">
                   {servicesQuery.isLoading ? (
                     <div className="grid gap-3 sm:grid-cols-2">
                       {[1, 2, 3, 4].map((n) => (
@@ -245,7 +219,7 @@ function BookWizardContent() {
                               updateParams({ service: svc.id, step: "2" });
                             }}
                             className={cn(
-                              "rounded-2xl bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54]",
+                              "w-full min-w-0 rounded-2xl bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2",
                               selected
                                 ? "bg-[#F0F7F6] ring-2 ring-[#0F5C54]"
                                 : "bg-white"
@@ -283,10 +257,10 @@ function BookWizardContent() {
             {/* Step 2: Dentist Picker (explicit dentistId required; no "Any available" in v1) */}
             {step === 2 && (
               <Card className="bg-transparent shadow-none">
-                <CardHeader>
+                <CardHeader className="px-0 sm:px-0">
                   <CardTitle>Choose your dentist</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 px-0 sm:px-0">
                   {dentistsQuery.isLoading ? (
                     <div className="grid gap-3 sm:grid-cols-2">
                       {[1, 2].map((n) => (
@@ -336,7 +310,7 @@ function BookWizardContent() {
                               updateParams({ dentist: doc.id, step: "3" });
                             }}
                             className={cn(
-                              "rounded-2xl bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54]",
+                              "w-full min-w-0 rounded-2xl bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2",
                               selected
                                 ? "bg-[#F0F7F6] ring-2 ring-[#0F5C54]"
                                 : "bg-white"
