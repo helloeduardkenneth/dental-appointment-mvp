@@ -171,15 +171,14 @@ export default function HomePage() {
       </header>
 
       <main id="main">
-        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20 lg:px-8">
-          <div className="relative min-h-[480px] overflow-hidden rounded-3xl lg:min-h-[540px]">
+        <section className="relative w-full overflow-hidden rounded-none">
             <img
               src="/images/clinic-hero.jpg"
               alt=""
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_65%] md:object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0B2E2A]/85 via-[#0B2E2A]/55 to-[#0B2E2A]/15" />
-            <div className="relative grid min-h-[480px] items-center gap-8 px-6 py-10 sm:px-10 lg:min-h-[540px] lg:grid-cols-12">
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0B2E2A]/85 via-[#0B2E2A]/60 to-[#0B2E2A]/25" />
+            <div className="relative mx-auto grid min-h-[480px] max-w-6xl items-center gap-8 px-5 py-12 sm:px-6 md:py-20 lg:min-h-[540px] lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
             <h1 className="max-w-[16ch] text-balance font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.025em] text-white">
               Thoughtful dental care, scheduled without the back-and-forth.
@@ -258,7 +257,6 @@ export default function HomePage() {
             </div>
           </aside>
             </div>
-          </div>
         </section>
 
         <section className="py-12 md:py-16">

@@ -148,12 +148,12 @@ function BookWizardContent() {
     selectedDentist.workingHours.some((wh) => wh.dayOfWeek === selectedDayOfWeek);
 
   return (
-    <AppShell requiredRole="PATIENT">
-      <div className="space-y-6">
-        <PatientPhotoHeader
-          title="Book an appointment"
-          subtitle="Select your treatment, dentist, and preferred Manila time slot."
-        />
+    <AppShell requiredRole="PATIENT" fullBleed>
+      <PatientPhotoHeader
+        title="Book an appointment"
+        subtitle="Select your treatment, dentist, and preferred Manila time slot."
+      />
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex justify-end">
           <ol className="flex max-w-full flex-wrap items-center gap-1.5 text-xs font-medium" aria-label="Booking progress">
             {[

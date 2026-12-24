@@ -32,9 +32,11 @@ export function useCurrentUser() {
 export function AppShell({
   requiredRole,
   children,
+  fullBleed = false,
 }: {
   requiredRole: UserRole;
   children: React.ReactNode;
+  fullBleed?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -239,7 +241,15 @@ export function AppShell({
             </div>
           </aside>
         )}
-        <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+        <main
+          id="main"
+          className={cn(
+            "w-full",
+            fullBleed ? "" : "mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
+          )}
+        >
+          {children}
+        </main>
       </div>
 
       <nav

@@ -10,14 +10,14 @@ export function PatientPhotoHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="relative min-h-40 overflow-hidden rounded-2xl md:min-h-48">
+    <section className="relative w-full overflow-hidden rounded-none">
       <img
         src="/images/clinic-hero.jpg"
         alt=""
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover object-[50%_65%] md:object-center"
       />
       <div className="absolute inset-0 bg-[#0B2E2A]/70" />
-      <div className="relative flex min-h-40 flex-col justify-end gap-3 px-5 py-6 md:min-h-48 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+      <div className="relative mx-auto flex min-h-40 max-w-6xl flex-col justify-end gap-3 px-5 py-6 sm:flex-row sm:items-end sm:justify-between sm:px-6 md:min-h-48 lg:px-8">
         <div>
           <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] text-white sm:text-[34px]">
             {title}
@@ -26,6 +26,6 @@ export function PatientPhotoHeader({
         </div>
         {action}
       </div>
-    </div>
+    </section>
   );
 }

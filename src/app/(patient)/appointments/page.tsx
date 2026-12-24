@@ -212,20 +212,20 @@ function PatientAppointmentsContent() {
   const displayed = tab === "upcoming" ? upcoming : past;
 
   return (
-    <AppShell requiredRole="PATIENT">
-      <div className="space-y-6">
-        <PatientPhotoHeader
-          title="My Appointments"
-          subtitle="Upcoming visits and past appointments in Asia/Manila clinic time."
-          action={
-            <Button asChild className="bg-white text-[#0B2E2A] hover:bg-white/90">
-              <Link href="/book">
-                <CalendarPlus className="mr-1.5 h-4 w-4" />
-                Book appointment
-              </Link>
-            </Button>
-          }
-        />
+    <AppShell requiredRole="PATIENT" fullBleed>
+      <PatientPhotoHeader
+        title="My Appointments"
+        subtitle="Upcoming visits and past appointments in Asia/Manila clinic time."
+        action={
+          <Button asChild className="bg-white text-[#0B2E2A] hover:bg-white/90">
+            <Link href="/book">
+              <CalendarPlus className="mr-1.5 h-4 w-4" />
+              Book appointment
+            </Link>
+          </Button>
+        }
+      />
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
 
         <div className="inline-flex rounded-lg bg-surface-subtle p-1" role="tablist" aria-label="Appointment filter">
           {[
