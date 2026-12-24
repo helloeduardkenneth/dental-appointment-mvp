@@ -1,5 +1,4 @@
 -- Idempotent demo catalog, clinic staff, patient, and Christmas 2026 holiday.
--- Password hashes match packages/db/prisma/seed.ts demo accounts.
 
 INSERT INTO services (id, code, name, description, duration_min, buffer_min, is_active, created_at, updated_at)
 VALUES
