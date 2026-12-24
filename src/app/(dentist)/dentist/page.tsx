@@ -7,8 +7,6 @@ import {
   CalendarCheck,
   CalendarClock,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   Loader2,
   Plus,
@@ -25,7 +23,7 @@ import {
 } from "@/lib/clinic-time";
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
-import { ClinicDateField } from "@/components/clinic-date-field";
+import { StaffDateBar } from "@/components/staff-date-bar";
 import { StatusBadge, TimeBlockBadge } from "@/components/status-badge";
 import { TimeBlockFormDialog } from "@/components/time-block-form-dialog";
 import { useToast } from "@/components/toast-provider";
@@ -195,32 +193,30 @@ function DentistDailyBoardContent() {
   return (
     <AppShell requiredRole="DENTIST">
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
-              Daily Board
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
-              {formatClinicDateLong(date)}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="hidden rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:inline-flex">
-              Asia/Manila
-            </span>
-            <Button
-              type="button"
-              onClick={() => {
-                setBlockStartTime("12:00");
-                setBlockEndTime("13:00");
-                setBlockModalOpen(true);
-              }}
-            >
-              <Plus className="mr-1.5 h-4 w-4" />
-              Block time
-            </Button>
-          </div>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-foreground">
+            Daily Board
+          </h1>
+          <button
+            type="button"
+            className="inline-flex h-10 shrink-0 items-center rounded-full bg-[#0F5C54] px-4 text-sm font-medium text-white"
+            onClick={() => {
+              setBlockStartTime("12:00");
+              setBlockEndTime("13:00");
+              setBlockModalOpen(true);
+            }}
+          >
+            <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+            Block time
+          </button>
         </div>
+
+        <StaffDateBar
+          date={date}
+          today={clinicToday}
+          onChange={setDate}
+          label="Choose board date"
+        />
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {[
@@ -276,40 +272,6 @@ function DentistDailyBoardContent() {
               <p className="mt-3 text-xs font-medium text-muted-foreground">{item.label}</p>
             </div>
           ))}
-        </div>
-
-        {/* Date Switcher */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-label="Previous day"
-            className="min-w-11"
-            onClick={() => setDate(addDaysToClinicDate(date, -1))}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className={date === clinicToday ? "border-[#0F5C54]/30 bg-[#E7F3F1] text-[#0F5C54]" : undefined}
-            size="sm"
-            onClick={() => setDate(clinicToday)}
-          >
-            Today
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-label="Next day"
-            className="min-w-11"
-            onClick={() => setDate(addDaysToClinicDate(date, 1))}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <ClinicDateField label="Choose board date" value={date} onChange={setDate} />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]">

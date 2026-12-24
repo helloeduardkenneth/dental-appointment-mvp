@@ -3,18 +3,17 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import type { AppointmentDto, TimeBlockDto } from "@dental/contracts";
 import { apiFetch } from "@/lib/api-client";
 import {
-  addDaysToClinicDate,
   clinicDateAndTimeToUtcIso,
   formatClinicDateLong,
   formatClinicTime12h,
   getClinicTodayString,
 } from "@/lib/clinic-time";
 import { AppShell } from "@/components/app-shell";
-import { ClinicDateField } from "@/components/clinic-date-field";
+import { StaffDateBar } from "@/components/staff-date-bar";
 import { EmptyStateMark } from "@/components/clinic-art";
 import { getTimeBlockTypeLabel, TimeBlockBadge } from "@/components/status-badge";
 import { TimeBlockFormDialog } from "@/components/time-block-form-dialog";
@@ -100,47 +99,34 @@ function TimeBlocksContent() {
   return (
     <AppShell requiredRole="DENTIST">
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-foreground">
               Time Blocks
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Block breaks, chair maintenance, or holidays on {formatClinicDateLong(date)}.
-            </p>
-          </div>
-          <span className="hidden rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:inline-flex">
-            Asia/Manila
-          </span>
-          <div className="flex max-w-full flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" size="sm" className="min-w-11" aria-label="Previous day" onClick={() => setDate(addDaysToClinicDate(date, -1))}>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button
+            <button
               type="button"
-              variant="outline"
-              size="sm"
-              className={date === clinicToday ? "border-[#0F5C54]/30 bg-[#E7F3F1] text-[#0F5C54]" : undefined}
-              onClick={() => setDate(clinicToday)}
-            >
-              Today
-            </Button>
-            <Button type="button" variant="outline" size="sm" className="min-w-11" aria-label="Next day" onClick={() => setDate(addDaysToClinicDate(date, 1))}>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-            <ClinicDateField label="Filter time blocks by date" value={date} onChange={setDate} />
-            <Button
-              type="button"
+              className="inline-flex h-10 shrink-0 items-center rounded-full bg-[#0F5C54] px-4 text-sm font-medium text-white"
               onClick={() => {
                 setEditingBlock(null);
                 setFormOpen(true);
               }}
             >
-              <Plus className="mr-1.5 h-4 w-4" />
+              <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
               Block time
-            </Button>
+            </button>
           </div>
+          <p className="mt-1 text-sm text-slate-500">
+            Block breaks, chair maintenance, or holidays.
+          </p>
         </div>
+
+        <StaffDateBar
+          date={date}
+          today={clinicToday}
+          onChange={setDate}
+          label="Filter time blocks by date"
+        />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,32fr)_minmax(0,68fr)]">
           <Card>

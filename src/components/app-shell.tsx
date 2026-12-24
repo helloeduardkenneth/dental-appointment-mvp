@@ -11,6 +11,8 @@ import {
   Globe,
   ListChecks,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 import type { AuthUserData, UserDto, UserRole } from "@dental/contracts";
 import { apiFetch } from "@/lib/api-client";
@@ -46,6 +48,20 @@ export function AppShell({
   const { data, isLoading, isError } = useCurrentUser();
   const user: UserDto | undefined = data?.user;
   const loggingOutRef = React.useRef(false);
+  const [staffMenuOpen, setStaffMenuOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    setStaffMenuOpen(false);
+  }, [pathname]);
+
+  React.useEffect(() => {
+    if (!staffMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setStaffMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [staffMenuOpen]);
 
   React.useEffect(() => {
     if (isLoading || loggingOutRef.current) return;
@@ -108,80 +124,158 @@ export function AppShell({
 
   return (
     <div className={cn("min-h-screen bg-[#F3F5F4] pb-24", isDentist ? "lg:pb-0" : "md:pb-8")}>
-      <header className={cn("sticky top-0 z-30 bg-[#F3F5F4]/90 backdrop-blur-md", isDentist && "lg:hidden")}>
-        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
-          <div className="flex items-center gap-6">
-            <Link
-              href={requiredRole === "DENTIST" ? "/dentist" : "/"}
-              className={cn("flex items-center", isDentist && "lg:hidden")}
-            >
-              <BrightshineWordmark staff={false} />
-              {requiredRole === "DENTIST" && (
-                <span className="ml-2 hidden rounded-full bg-surface-subtle px-2 py-0.5 text-[12px] font-medium text-muted-foreground sm:inline">
-                  Staff
-                </span>
-              )}
+      {isDentist ? (
+        <header className="sticky top-0 z-40 bg-[#F3F5F4]/90 backdrop-blur-md lg:hidden">
+          <div className="flex h-16 items-center justify-between gap-3 px-4">
+            <Link href="/dentist" aria-label="Brightshine Dental" className="flex min-w-0 items-center gap-2">
+              <BrightshineLogo className="h-[26px] w-[26px]" />
+              <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.02em] text-foreground">
+                Brightshine Dental
+              </span>
             </Link>
+            <div className="flex items-center gap-1">
+              <DentistAvatar
+                name={user.name}
+                className="h-8 w-8 shrink-0 rounded-full object-cover object-top"
+              />
+              <button
+                type="button"
+                aria-label="Toggle navigation menu"
+                aria-expanded={staffMenuOpen}
+                aria-controls="staff-nav-drawer"
+                onClick={() => setStaffMenuOpen((open) => !open)}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {staffMenuOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+        </header>
+      ) : (
+        <header className="sticky top-0 z-30 bg-[#F3F5F4]/90 backdrop-blur-md">
+          <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
+            <div className="flex items-center gap-6">
+              <Link href="/" className="flex items-center">
+                <BrightshineWordmark staff={false} />
+              </Link>
 
-            {!isDentist && (
-            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+              <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+                {navItems.map((item) => {
+                  const active = pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "inline-flex min-h-11 items-center rounded-md px-3.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        active
+                          ? "bg-accent font-semibold text-accent-foreground"
+                          : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span
+                title="All times are clinic time, Asia/Manila (UTC+8)"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
+              >
+                <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span className="hidden md:inline">Clinic · Asia/Manila (UTC+8)</span>
+                <span className="md:hidden">Manila</span>
+              </span>
+
+              <div className="min-w-0 text-right">
+                <p className="truncate text-xs font-medium leading-tight text-foreground">{user.name}</p>
+                <p className="text-[12px] leading-tight text-muted-foreground">Patient</p>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => logoutMutation.mutate()}
+                disabled={logoutMutation.isPending}
+                aria-label="Log out"
+              >
+                <LogOut className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Log out</span>
+              </Button>
+            </div>
+          </div>
+        </header>
+      )}
+
+      {isDentist && staffMenuOpen && (
+        <div className="lg:hidden">
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            className="fixed inset-0 top-16 z-40 bg-slate-950/20 backdrop-blur-[2px]"
+            onClick={() => setStaffMenuOpen(false)}
+          />
+          <div
+            id="staff-nav-drawer"
+            className="fixed right-0 top-16 z-50 flex h-[calc(100dvh-4rem)] w-[min(20rem,88vw)] flex-col bg-white px-4 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.08)]"
+          >
+            <nav aria-label="Staff" className="flex flex-col">
               {navItems.map((item) => {
                 const active =
                   item.href === "/dentist"
                     ? pathname === "/dentist"
                     : pathname.startsWith(item.href);
+                const Icon = item.Icon;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
+                    onClick={() => setStaffMenuOpen(false)}
                     className={cn(
-                      "inline-flex min-h-11 items-center rounded-md px-3.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      active
-                        ? "bg-accent font-semibold text-accent-foreground"
-                        : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                      "inline-flex min-h-12 items-center gap-2 text-base font-medium",
+                      active ? "text-[#0F5C54]" : "text-slate-900"
                     )}
                   >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                     {item.label}
                   </Link>
                 );
               })}
             </nav>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span
-              title="All times are clinic time, Asia/Manila (UTC+8)"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
-            >
-              <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span className="hidden md:inline">Clinic · Asia/Manila (UTC+8)</span>
-              <span className="md:hidden">Manila</span>
-            </span>
-
-            <div className={cn("min-w-0 text-right", isDentist && "lg:hidden")}>
-              <p className="truncate text-xs font-medium leading-tight text-foreground">{user.name}</p>
-              <p className="text-[12px] leading-tight text-muted-foreground">
-                {user.role === "DENTIST" ? "Dentist" : "Patient"}
+            <div className="mt-3 flex items-center gap-3 pt-3">
+              <DentistAvatar
+                name={user.name}
+                className="h-10 w-10 shrink-0 rounded-full object-cover object-top"
+              />
+              <p className="min-w-0 text-sm font-medium text-slate-900">
+                {user.name} · Dentist
               </p>
             </div>
-
-            <Button
+            <p className="mt-3 inline-flex min-h-12 items-center gap-2 text-sm text-slate-500">
+              <Globe className="h-4 w-4 text-[#0F5C54]" aria-hidden="true" />
+              Asia/Manila (UTC+8)
+            </p>
+            <button
               type="button"
-              variant="outline"
-              size="sm"
-              className={cn(isDentist && "lg:hidden")}
+              className="mt-auto inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#0F5C54] px-4 text-sm font-medium text-white"
               onClick={() => logoutMutation.mutate()}
               disabled={logoutMutation.isPending}
-              aria-label="Log out"
             >
-              <LogOut className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Log out</span>
-            </Button>
+              Log out
+            </button>
           </div>
         </div>
-      </header>
+      )}
 
       <div className={cn(isDentist && "lg:flex lg:min-h-[calc(100vh-4rem)]")}>
         {isDentist && (
