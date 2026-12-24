@@ -6,23 +6,63 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @dental/web dev",
-    "build": "pnpm -r --filter './packages/*' build && pnpm --filter @dental/web build",
-    "typecheck": "pnpm -r typecheck",
+    "dev": "next dev",
+    "build": "pnpm db:generate && pnpm -r --filter './packages/*' build && next build && node scripts/migrate.mjs",
+    "start": "next start",
+    "typecheck": "tsc --noEmit && pnpm -r typecheck",
     "lint": "eslint .",
-    "test": "pnpm --filter @dental/domain test && pnpm --filter @dental/web test",
+    "test": "pnpm --filter @dental/domain test && vitest run",
     "test:watch": "pnpm --filter @dental/domain test:watch",
     "db:validate": "pnpm --filter @dental/db db:validate",
     "db:generate": "pnpm --filter @dental/db db:generate",
     "db:migrate": "pnpm --filter @dental/db db:migrate",
     "db:seed": "pnpm --filter @dental/db db:seed",
-    "test:integration": "pnpm --filter @dental/db test:integration"
+    "test:integration": "pnpm --filter @dental/db test:integration",
+    "postinstall": "pnpm db:generate"
+  },
+  "dependencies": {
+    "@dental/contracts": "workspace:*",
+    "@dental/db": "workspace:*",
+    "@dental/domain": "workspace:*",
+    "@hookform/resolvers": "^5.0.1",
+    "@prisma/client": "6.9.0",
+    "@radix-ui/react-label": "^2.1.6",
+    "@radix-ui/react-slot": "^1.2.2",
+    "@tanstack/react-query": "^5.76.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.511.0",
+    "next": "15.5.31",
+    "pg": "^8.16.3",
+    "prisma": "6.9.0",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "react-hook-form": "^7.56.4",
+    "tailwind-merge": "^2.6.0",
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.27.0",
     "@types/node": "^22.15.18",
+    "@types/pg": "^8.11.14",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.4",
+    "autoprefixer": "^10.4.21",
     "eslint": "^9.27.0",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3",
-    "typescript-eslint": "^8.32.1"
+    "typescript-eslint": "^8.32.1",
+    "vitest": "^3.1.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "sharp"
+    ]
   }
 }

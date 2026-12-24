@@ -1,0 +1,282 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  CalendarDays,
+  CalendarPlus,
+  Clock,
+  Globe,
+  ListChecks,
+  LogOut,
+} from "lucide-react";
+import type { AuthUserData, UserDto, UserRole } from "@dental/contracts";
+import { apiFetch } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/components/toast-provider";
+import { BrightshineLogo, BrightshineWordmark } from "@/components/brightshine-mark";
+import { DentistAvatar } from "@/components/clinic-art";
+
+export function useCurrentUser() {
+  return useQuery({
+    queryKey: ["me"],
+    queryFn: () => apiFetch<AuthUserData>("/api/v1/auth/me"),
+    retry: false,
+  });
+}
+
+export function AppShell({
+  requiredRole,
+  children,
+}: {
+  requiredRole: UserRole;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const { data, isLoading, isError } = useCurrentUser();
+  const user: UserDto | undefined = data?.user;
+  const loggingOutRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (isLoading || loggingOutRef.current) return;
+    if (isError || !user) {
+      const next =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}`
+          : pathname;
+      const reason = pathname.startsWith("/book") ? "" : "reason=session_expired&";
+      router.replace(`/login?${reason}next=${encodeURIComponent(next)}`);
+      return;
+    }
+    if (user.role !== requiredRole) {
+      router.replace(user.role === "DENTIST" ? "/dentist" : "/book");
+    }
+  }, [isLoading, isError, user, requiredRole, pathname, router]);
+
+  const logoutMutation = useMutation({
+    mutationFn: () => apiFetch<void>("/api/v1/auth/logout", { method: "POST" }),
+    onMutate: () => {
+      loggingOutRef.current = true;
+    },
+    onSuccess: () => {
+      toast("You have been logged out.", "info");
+      router.replace("/login");
+      queryClient.clear();
+    },
+    onError: () => {
+      router.replace("/login");
+      queryClient.clear();
+    },
+  });
+
+  if (isLoading || !user || user.role !== requiredRole) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="border-b border-border/80 px-4 py-4 sm:px-6">
+          <Skeleton className="h-9 w-56" />
+        </div>
+        <div className="mx-auto max-w-5xl space-y-4 px-4 py-8 sm:px-6">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+        </div>
+      </div>
+    );
+  }
+
+  const navItems =
+    requiredRole === "PATIENT"
+      ? [
+          { href: "/book", label: "Book Appointment", mobileLabel: "Book", Icon: CalendarPlus },
+          { href: "/appointments", label: "My Appointments", mobileLabel: "Appointments", Icon: ListChecks },
+        ]
+      : [
+          { href: "/dentist", label: "Daily Board", mobileLabel: "Daily Board", Icon: CalendarDays },
+          { href: "/dentist/time-blocks", label: "Time Blocks", mobileLabel: "Time Blocks", Icon: Clock },
+        ];
+
+  const isDentist = requiredRole === "DENTIST";
+
+  return (
+    <div className={cn("min-h-screen bg-[#F3F5F4] pb-24", isDentist ? "lg:pb-0" : "md:pb-8")}>
+      <header className={cn("sticky top-0 z-30 bg-[#F3F5F4]/90 backdrop-blur-md", isDentist && "lg:hidden")}>
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
+          <div className="flex items-center gap-6">
+            <Link
+              href={requiredRole === "DENTIST" ? "/dentist" : "/"}
+              className={cn("flex items-center", isDentist && "lg:hidden")}
+            >
+              <BrightshineWordmark staff={false} />
+              {requiredRole === "DENTIST" && (
+                <span className="ml-2 hidden rounded-full bg-surface-subtle px-2 py-0.5 text-[12px] font-medium text-muted-foreground sm:inline">
+                  Staff
+                </span>
+              )}
+            </Link>
+
+            {!isDentist && (
+            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+              {navItems.map((item) => {
+                const active =
+                  item.href === "/dentist"
+                    ? pathname === "/dentist"
+                    : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "rounded-md px-3.5 py-2 text-sm transition-colors",
+                      active
+                        ? "bg-accent font-semibold text-accent-foreground"
+                        : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span
+              title="All times are clinic time, Asia/Manila (UTC+8)"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
+            >
+              <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span className="hidden md:inline">Clinic · Asia/Manila (UTC+8)</span>
+              <span className="md:hidden">Manila</span>
+            </span>
+
+            <div className={cn("min-w-0 text-right", isDentist && "lg:hidden")}>
+              <p className="truncate text-xs font-medium leading-tight text-foreground">{user.name}</p>
+              <p className="text-[12px] leading-tight text-muted-foreground">
+                {user.role === "DENTIST" ? "Dentist" : "Patient"}
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className={cn(isDentist && "lg:hidden")}
+              onClick={() => logoutMutation.mutate()}
+              disabled={logoutMutation.isPending}
+              aria-label="Log out"
+            >
+              <LogOut className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Log out</span>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <div className={cn(isDentist && "lg:flex lg:min-h-[calc(100vh-4rem)]")}>
+        {isDentist && (
+          <aside className="hidden w-60 shrink-0 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+            <div className="px-4 pb-2 pt-5">
+              <Link href="/dentist" className="flex items-center gap-2">
+                <BrightshineLogo className="h-7 w-7" />
+                <span className="whitespace-nowrap text-[13px] font-semibold tracking-[-0.02em] leading-tight text-foreground">
+                  Brightshine Dental · Staff
+                </span>
+              </Link>
+            </div>
+            <nav aria-label="Staff" className="flex flex-1 flex-col gap-1 p-4">
+              {navItems.map((item) => {
+                const active =
+                  item.href === "/dentist"
+                    ? pathname === "/dentist"
+                    : pathname.startsWith(item.href);
+                const Icon = item.Icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-2 rounded-lg px-3 py-2 text-sm",
+                      active
+                        ? "bg-[#E7F3F1] font-semibold text-[#0F5C54]"
+                        : "text-muted-foreground hover:bg-muted"
+                    )}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            <div className="flex items-center gap-3 p-4">
+              <DentistAvatar
+                name={user.name}
+                className="h-10 w-10 shrink-0 rounded-full object-cover object-top ring-1 ring-slate-200"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold leading-tight text-foreground">{user.name}</p>
+                <p className="text-xs text-muted-foreground">Dentist</p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => logoutMutation.mutate()}
+                disabled={logoutMutation.isPending}
+                aria-label="Log out"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </div>
+          </aside>
+        )}
+        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+      </div>
+
+      <nav
+        aria-label="Mobile navigation"
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md",
+          isDentist ? "lg:hidden" : "md:hidden"
+        )}
+      >
+        <div className="grid grid-cols-2">
+          {navItems.map((item) => {
+            const active =
+              item.href === "/dentist"
+                ? pathname === "/dentist"
+                : pathname.startsWith(item.href);
+            const Icon = item.Icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative flex min-h-[64px] flex-col items-center justify-center gap-1 px-2 py-2 text-xs leading-none",
+                  active ? "font-semibold text-primary" : "font-medium text-muted-foreground"
+                )}
+              >
+                {active && (
+                  <span className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" />
+                )}
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                <span>{item.mobileLabel}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}

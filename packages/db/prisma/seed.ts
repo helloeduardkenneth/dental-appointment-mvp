@@ -1,42 +1,33 @@
-import { randomBytes, scrypt as scryptCallback } from "node:crypto";
-import { promisify } from "node:util";
 import { PrismaClient } from "@prisma/client";
 
-const scrypt = promisify(scryptCallback);
 const prisma = new PrismaClient();
-
-async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16).toString("hex");
-  const derived = (await scrypt(password, salt, 64)) as Buffer;
-  return `scrypt$${salt}$${derived.toString("hex")}`;
-}
 
 const DEFAULT_SERVICES = [
   {
     code: "CHECKUP",
     name: "Dental Checkup",
-    description: "Comprehensive oral examination and consultation.",
+    description: "A calm exam and consultation to review your oral health and plan next steps.",
     durationMin: 30,
     bufferMin: 10,
   },
   {
     code: "CLEANING",
     name: "Oral Prophylaxis / Cleaning",
-    description: "Professional dental scaling and polishing.",
+    description: "Professional scaling and polishing for a cleaner, brighter smile.",
     durationMin: 45,
     bufferMin: 10,
   },
   {
     code: "FILLING",
     name: "Tooth Filling",
-    description: "Composite dental restoration for cavities.",
+    description: "Tooth-colored restoration for cavities, shaped to match your bite.",
     durationMin: 60,
     bufferMin: 10,
   },
   {
     code: "EXTRACTION",
     name: "Tooth Extraction",
-    description: "Simple tooth extraction with local anesthesia.",
+    description: "Gentle extraction with local anesthesia and clear aftercare guidance.",
     durationMin: 45,
     bufferMin: 10,
   },
@@ -96,7 +87,8 @@ async function main() {
   }
 
   // 2. Sample Dentists + Working Hours (upsert by natural key: email)
-  const dentistPasswordHash = await hashPassword("DentistPass123!");
+  // Login is disabled here; staff access is granted separately at runtime.
+  const dentistPasswordHash = "disabled";
   for (const doc of SAMPLE_DENTISTS) {
     const user = await prisma.user.upsert({
       where: { email: doc.email },
@@ -106,6 +98,7 @@ async function main() {
         role: "DENTIST",
         timezone: "Asia/Manila",
         isActive: true,
+        passwordHash: dentistPasswordHash,
       },
       create: {
         email: doc.email,
@@ -163,25 +156,12 @@ async function main() {
     }
   }
 
-  // 3. Sample Patient (upsert by natural key: email)
-  const patientPasswordHash = await hashPassword("PatientPass123!");
-  await prisma.user.upsert({
+  // 3. Demo patient login is not seeded. Visitors create their own accounts.
+  await prisma.user.updateMany({
     where: { email: "patient@dentalmvp.local" },
-    update: {
-      fullName: "Juan Dela Cruz",
-      phone: "+639171000099",
-      role: "PATIENT",
-      timezone: "Asia/Manila",
-      isActive: true,
-    },
-    create: {
-      email: "patient@dentalmvp.local",
-      passwordHash: patientPasswordHash,
-      fullName: "Juan Dela Cruz",
-      phone: "+639171000099",
-      role: "PATIENT",
-      timezone: "Asia/Manila",
-      isActive: true,
+    data: {
+      passwordHash: "disabled",
+      isActive: false,
     },
   });
 
