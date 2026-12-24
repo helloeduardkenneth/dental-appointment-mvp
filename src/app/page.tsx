@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, RefreshCw } from "lucide-react";
+import { ArrowRight, CalendarCheck2, Clock, Globe, RefreshCw } from "lucide-react";
 import type { AvailabilityResponseDto, DentistDto, ServiceDto } from "@dental/contracts";
 import { DentistAvatar, DentistPortrait } from "@/components/clinic-art";
 import { formatClinicDateLong, formatLocalHHmmTo12h, getClinicTodayString, addDaysToClinicDate } from "@/lib/clinic-time";
@@ -57,7 +57,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 bg-[#F3F5F4]/90 backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
           <Link href="/" aria-label={CLINIC_NAME} className="min-w-0">
             <BrightshineWordmark />
           </Link>
@@ -81,7 +81,7 @@ export default function HomePage() {
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20 lg:px-8">
           <div className="relative min-h-[480px] overflow-hidden rounded-3xl lg:min-h-[540px]">
             <img
               src="/images/clinic-hero.jpg"
@@ -171,34 +171,56 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:grid-cols-3 sm:px-6">
-            <div>
-              <h2 className="font-display text-[22px] font-medium">Real-time 15-min slots</h2>
-              <p className="mt-2 max-w-[36ch] text-sm leading-[1.6] text-muted-foreground">
-                See open times as they change, without calling the front desk.
-              </p>
-            </div>
-            <div className="sm:pl-6">
-              <h2 className="font-display text-[22px] font-medium">Transparent 12h policy</h2>
-              <p className="mt-2 max-w-[36ch] text-sm leading-[1.6] text-muted-foreground">
-                Reschedule or cancel online until 12 hours before your visit.
-              </p>
-            </div>
-            <div className="sm:pl-6">
-              <h2 className="font-display text-[22px] font-medium">Manila time</h2>
-              <p className="mt-2 max-w-[36ch] text-sm leading-[1.6] text-muted-foreground">
-                Every slot is shown in Asia/Manila clinic time.
-              </p>
-            </div>
+        <section className="py-12 md:py-16">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 sm:px-6 md:grid-cols-3 md:gap-6 lg:px-8">
+            {[
+              {
+                icon: Clock,
+                title: "Real-time 15-min slots",
+                metric: "15 min",
+                body: "See open times as they change, without calling the front desk.",
+              },
+              {
+                icon: CalendarCheck2,
+                title: "Transparent 12h policy",
+                metric: "12h policy",
+                body: "Reschedule or cancel online until 12 hours before your visit.",
+              },
+              {
+                icon: Globe,
+                title: "Manila time",
+                metric: "UTC+8",
+                body: "Every slot is shown in Asia/Manila clinic time.",
+              },
+            ].map((item) => (
+              <article
+                key={item.title}
+                className="flex flex-row items-start gap-4 rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)] md:flex-col md:gap-4 md:p-6"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4F2] text-[#0F5C54]">
+                  <item.icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-balance text-base font-semibold tracking-[-0.015em] text-slate-900 md:text-lg">
+                      {item.title}
+                    </h2>
+                    <span className="rounded-full bg-[#F3F8F7] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#0F5C54]">
+                      {item.metric}
+                    </span>
+                  </div>
+                  <p className="max-w-[34ch] text-pretty text-sm leading-relaxed text-slate-600">{item.body}</p>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 
-        <section id="services" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+        <section id="services" className="mx-auto flex max-w-6xl flex-col space-y-6 px-4 py-12 sm:px-6 md:space-y-8 md:py-20 lg:px-8">
           <h2 className="font-display text-[22px] font-medium tracking-[-0.015em] sm:text-[26px]">
             Treatments tailored to every visit
           </h2>
-          <div className="mt-8">
+          <div>
             {servicesQuery.isLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3, 4].map((n) => (
@@ -262,11 +284,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="team" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+        <section id="team" className="mx-auto flex max-w-6xl flex-col space-y-6 px-4 py-12 sm:px-6 md:space-y-8 md:py-20 lg:px-8">
           <h2 className="font-display text-[22px] font-medium tracking-[-0.015em] sm:text-[26px]">
             Meet our dentists
           </h2>
-          <div className="mt-8">
+          <div>
             {dentistsQuery.isLoading ? (
               <div className="grid gap-4 sm:grid-cols-2">
                 {[1, 2].map((n) => (
@@ -316,7 +338,7 @@ export default function HomePage() {
         </section>
 
         <section className="bg-primary text-primary-foreground">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-16 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6 md:py-20 lg:px-8">
             <h2 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
               Ready for your next visit?
             </h2>
@@ -339,7 +361,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="px-4 py-8 text-sm text-muted-foreground sm:px-6">
+      <footer className="px-4 py-8 text-sm text-muted-foreground sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span>{CLINIC_NAME}</span>
           <span>Clinic time Asia/Manila (UTC+8)</span>
