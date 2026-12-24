@@ -22,8 +22,8 @@ import {
 } from "@/lib/clinic-time";
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
-import { DentistAvatar } from "@/components/clinic-art";
 import { BookingStepper } from "@/components/booking-stepper";
+import { DentistOptionCard } from "@/components/dentist-option-card";
 import { PatientPhotoHeader } from "@/components/patient-photo-header";
 import { SlotGrid } from "@/components/slot-grid";
 import { useToast } from "@/components/toast-provider";
@@ -288,45 +288,25 @@ function BookWizardContent() {
                       No dentists are available for booking right now.
                     </p>
                   ) : (
-                    <div
-                      role="radiogroup"
-                      aria-label="Dentists"
-                      className="grid gap-3 sm:grid-cols-2"
-                    >
+                    <div role="group" aria-label="Dentists" className="grid gap-3 sm:grid-cols-2">
                       {dentistsQuery.data.map((doc) => {
                         const selected = doc.id === dentistId;
                         return (
-                          <button
+                          <DentistOptionCard
                             key={doc.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            onClick={() => {
+                            name={doc.displayName}
+                            specialty={doc.specialty || "General Dentistry"}
+                            hours="Mon–Sat · 9:00 AM – 6:00 PM"
+                            selected={selected}
+                            onSelect={() => {
                               setSelectedSlot(null);
-                              updateParams({ dentist: doc.id });
+                              updateParams({ dentist: selected ? null : doc.id });
                             }}
-                            onDoubleClick={() => {
+                            onConfirm={() => {
                               setSelectedSlot(null);
                               updateParams({ dentist: doc.id, step: "3" });
                             }}
-                            className={cn(
-                              "w-full min-w-0 rounded-2xl bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2",
-                              selected
-                                ? "bg-[#F0F7F6] ring-2 ring-[#0F5C54]"
-                                : "bg-white"
-                            )}
-                          >
-                            <div className="flex items-center gap-3">
-                              <DentistAvatar name={doc.displayName} className="h-14 w-14 rounded-2xl" />
-                              <p className="font-semibold text-foreground">{doc.displayName}</p>
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {doc.specialty || "General Dentistry"}
-                            </p>
-                            <p className="mt-2 text-xs text-muted-foreground">
-                              Mon–Sat · 9:00 AM – 6:00 PM
-                            </p>
-                          </button>
+                          />
                         );
                       })}
                     </div>

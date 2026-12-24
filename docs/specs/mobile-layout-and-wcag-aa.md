@@ -55,6 +55,20 @@ Desktop staff pages keep the `240px` left sidebar.
 - The active step exposes `aria-current="step"`.
 - Service, dentist, slot, and confirmation cards are `w-full min-w-0` inside symmetric `px-4` mobile gutters, with no rightward offset or clipping.
 
+### Step 2 dentist option cards
+
+Each `/book` Step 2 **Choose your dentist** option is a strict horizontal **Image (Left) | Text Detail (Right)** card.
+
+- **Card shell:** `flex flex-row items-stretch overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] p-0 w-full min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2`
+- **Selected state:** `bg-[#F3F8F7] ring-2 ring-[#0F5C54]` and `aria-pressed="true"`. An unselected card exposes `aria-pressed="false"`.
+- **Left column (full-bleed portrait):** `w-28 sm:w-36 shrink-0`, containing `<img className="h-full w-full object-cover object-top block" />`. The portrait is flush to the card’s left, top, and bottom edges, with zero inner padding and zero inner rounding.
+- **Right column (all text details together):** `flex-1 min-w-0 p-4 sm:p-5 flex flex-col justify-center gap-1`, containing:
+  - Name: `text-base sm:text-lg font-semibold text-slate-900`
+  - Specialty: `text-sm font-medium text-[#0F5C54]`
+  - Hours: `text-xs sm:text-sm text-slate-500 mt-1`
+- Geometry: the portrait’s right edge is at or left of the text column’s left edge (`image.right <= textColumn.left`). The portrait’s left, top, and bottom edges match the card shell.
+- These cards stay inside the viewport with zero horizontal overflow down to `320×568`, and the Step 2 view reports zero WCAG 2.1 AA axe violations.
+
 ## 4. Photographic banners and contrast
 
 - Landing and patient photographic banners use a full-width dark scrim of at least `bg-[#0B2E2A]/75`.
@@ -79,7 +93,7 @@ axe-core is run with tags `wcag2a`, `wcag2aa`, `wcag21a`, and `wcag21aa`. Each l
 
 Order of work: this spec, then failing tests, then the fix, then CI.
 
-- Vitest covers header/drawer behavior, the booking stepper, and the staff date bar, plus existing unit tests.
-- Playwright (`@playwright/test`) plus `@axe-core/playwright` covers the routes and viewports in this spec.
+- Vitest covers header/drawer behavior, the booking stepper, the staff date bar, and the Step 2 dentist option cards, plus existing unit tests.
+- Playwright (`@playwright/test`) plus `@axe-core/playwright` covers the routes and viewports in this spec, including the horizontal dentist card geometry and `aria-pressed` toggle on `/book` Step 2.
 - E2E auth uses a disposable registered patient or runtime test secrets from the environment. Production secret values are never committed.
 - GitHub Actions runs lint, typecheck, Vitest, Playwright including axe-core WCAG 2.1 AA, and the production build. A failure in any of those blocks the pull request.

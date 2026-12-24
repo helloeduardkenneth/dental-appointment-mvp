@@ -128,6 +128,70 @@ test.describe("patient routes", () => {
   }
 });
 
+async function openDentistStep(page: Page) {
+  await page.goto("/book");
+  await page.getByRole("radio", { name: /Dental Checkup/ }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Choose your dentist" })).toBeVisible();
+}
+
+async function assertHorizontalDentistCards(page: Page) {
+  const cards = page.locator("[data-dentist-card]");
+  await expect(cards.first()).toBeVisible();
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+
+  for (let index = 0; index < count; index += 1) {
+    const card = cards.nth(index);
+    const portrait = card.locator("[data-dentist-portrait]");
+    const details = card.locator("[data-dentist-details]");
+    const image = portrait.locator("img");
+    await expect(image).toBeVisible();
+
+    const cardBox = await card.boundingBox();
+    const portraitBox = await portrait.boundingBox();
+    const imageBox = await image.boundingBox();
+    const detailsBox = await details.boundingBox();
+    expect(cardBox).toBeTruthy();
+    expect(portraitBox).toBeTruthy();
+    expect(imageBox).toBeTruthy();
+    expect(detailsBox).toBeTruthy();
+
+    expect(imageBox!.x + imageBox!.width).toBeLessThanOrEqual(detailsBox!.x + 0.5);
+    expect(Math.abs(portraitBox!.x - cardBox!.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(portraitBox!.y - cardBox!.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(portraitBox!.y + portraitBox!.height - (cardBox!.y + cardBox!.height))).toBeLessThanOrEqual(1);
+    expect(Math.abs(imageBox!.x - cardBox!.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(imageBox!.y - cardBox!.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(imageBox!.y + imageBox!.height - (cardBox!.y + cardBox!.height))).toBeLessThanOrEqual(1);
+
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error("Missing viewport");
+    expect(cardBox!.x).toBeGreaterThanOrEqual(-0.5);
+    expect(cardBox!.x + cardBox!.width).toBeLessThanOrEqual(viewport.width + 0.5);
+  }
+}
+
+test.describe("patient routes dentist cards", () => {
+  for (const viewport of VIEWPORTS) {
+    test(`/book step 2 dentist cards stay horizontal at ${viewport.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await openDentistStep(page);
+      await assertNoHorizontalOverflow(page);
+      await assertHorizontalDentistCards(page);
+
+      const first = page.locator("[data-dentist-card]").first();
+      await expect(first).toHaveAttribute("aria-pressed", "false");
+      await first.click();
+      await expect(first).toHaveAttribute("aria-pressed", "true");
+      await first.click();
+      await expect(first).toHaveAttribute("aria-pressed", "false");
+
+      await assertAxeClean(page);
+    });
+  }
+});
+
 test.describe("staff routes", () => {
   for (const route of STAFF_ROUTES) {
     for (const viewport of VIEWPORTS) {
