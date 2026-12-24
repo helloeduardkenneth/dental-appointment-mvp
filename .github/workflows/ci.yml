@@ -63,6 +63,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
+      - name: Build workspace packages (contracts -> domain -> db; topological order)
+        # Fresh checkouts have no packages/*/dist, which package "exports" point to.
+        # Without this, typecheck fails with "Cannot find module '@dental/contracts'"
+        # and vitest fails with 'Failed to resolve entry for package "@dental/domain"'.
+        run: pnpm -r --filter './packages/*' build
+
       - name: Lint
         run: pnpm lint
 
@@ -170,6 +179,12 @@ jobs:
       - name: Generate Prisma client
         run: pnpm db:generate
 
+      - name: Build workspace packages (contracts -> domain -> db; topological order)
+        # Fresh checkouts have no packages/*/dist, which package "exports" point to.
+        # Without this, typecheck fails with "Cannot find module '@dental/contracts'"
+        # and vitest fails with 'Failed to resolve entry for package "@dental/domain"'.
+        run: pnpm -r --filter './packages/*' build
+
       - name: Validate Prisma schema
         run: pnpm db:validate
 
@@ -268,6 +283,12 @@ jobs:
 
       - name: Generate Prisma client
         run: pnpm db:generate
+
+      - name: Build workspace packages (contracts -> domain -> db; topological order)
+        # Fresh checkouts have no packages/*/dist, which package "exports" point to.
+        # Without this, typecheck fails with "Cannot find module '@dental/contracts'"
+        # and vitest fails with 'Failed to resolve entry for package "@dental/domain"'.
+        run: pnpm -r --filter './packages/*' build
 
       - name: Build (apps/web)
         run: pnpm build
