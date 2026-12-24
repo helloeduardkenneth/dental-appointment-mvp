@@ -13,8 +13,10 @@ export const RegisterRequestSchema = z.object({
   phone: z
     .string()
     .trim()
-    .min(7, "Phone number is too short")
     .max(32, "Phone number is too long")
+    .refine((value) => value.length === 0 || value.length >= 7, {
+      message: "Phone number is too short",
+    })
     .optional(),
 });
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;

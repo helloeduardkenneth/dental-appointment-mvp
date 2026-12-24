@@ -19,7 +19,7 @@ VALUES
   (
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1',
     'dr.santos@dentalmvp.local',
-    'scrypt$d9f682b5109f40c10397236e30faa4d2$ed8fb57119f0210cb0e899b300bdeb1553c82e5e9cb62abdaa013c6f0e183e20af308fc554a6535f64a05191aedc0781ba09eddac11b696cc42850c09b77a9d4',
+    'disabled',
     'DENTIST',
     'Dr. Maria Santos',
     '+639171000001',
@@ -31,7 +31,7 @@ VALUES
   (
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2',
     'dr.reyes@dentalmvp.local',
-    'scrypt$d9f682b5109f40c10397236e30faa4d2$ed8fb57119f0210cb0e899b300bdeb1553c82e5e9cb62abdaa013c6f0e183e20af308fc554a6535f64a05191aedc0781ba09eddac11b696cc42850c09b77a9d4',
+    'disabled',
     'DENTIST',
     'Dr. Carlo Reyes',
     '+639171000002',
@@ -43,12 +43,12 @@ VALUES
   (
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3',
     'patient@dentalmvp.local',
-    'scrypt$fc88804e76dbb40a8a6c650029a7848f$a67c81ce1a0e8de022450ad1f426a798c570262244add1c3b801f147ccc47d9d7b6be29faab9b805d5dd7be76b2965b2e9e1ce4beae3357d07797eae32b51240',
+    'disabled',
     'PATIENT',
     'Juan Dela Cruz',
     '+639171000099',
     'Asia/Manila',
-    true,
+    false,
     NOW(),
     NOW()
   )
@@ -57,7 +57,8 @@ ON CONFLICT (email) DO UPDATE SET
   phone = EXCLUDED.phone,
   role = EXCLUDED.role,
   timezone = EXCLUDED.timezone,
-  is_active = true,
+  password_hash = EXCLUDED.password_hash,
+  is_active = EXCLUDED.is_active,
   updated_at = NOW();
 
 INSERT INTO dentist_profiles (

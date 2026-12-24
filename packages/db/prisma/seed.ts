@@ -87,8 +87,8 @@ async function main() {
   }
 
   // 2. Sample Dentists + Working Hours (upsert by natural key: email)
-  const dentistPasswordHash =
-    "scrypt$d9f682b5109f40c10397236e30faa4d2$ed8fb57119f0210cb0e899b300bdeb1553c82e5e9cb62abdaa013c6f0e183e20af308fc554a6535f64a05191aedc0781ba09eddac11b696cc42850c09b77a9d4";
+  // Login is disabled here; staff access is granted separately at runtime.
+  const dentistPasswordHash = "disabled";
   for (const doc of SAMPLE_DENTISTS) {
     const user = await prisma.user.upsert({
       where: { email: doc.email },
@@ -98,6 +98,7 @@ async function main() {
         role: "DENTIST",
         timezone: "Asia/Manila",
         isActive: true,
+        passwordHash: dentistPasswordHash,
       },
       create: {
         email: doc.email,
@@ -155,26 +156,12 @@ async function main() {
     }
   }
 
-  // 3. Sample Patient (upsert by natural key: email)
-  const patientPasswordHash =
-    "scrypt$fc88804e76dbb40a8a6c650029a7848f$a67c81ce1a0e8de022450ad1f426a798c570262244add1c3b801f147ccc47d9d7b6be29faab9b805d5dd7be76b2965b2e9e1ce4beae3357d07797eae32b51240";
-  await prisma.user.upsert({
+  // 3. Demo patient login is not seeded. Visitors create their own accounts.
+  await prisma.user.updateMany({
     where: { email: "patient@dentalmvp.local" },
-    update: {
-      fullName: "Juan Dela Cruz",
-      phone: "+639171000099",
-      role: "PATIENT",
-      timezone: "Asia/Manila",
-      isActive: true,
-    },
-    create: {
-      email: "patient@dentalmvp.local",
-      passwordHash: patientPasswordHash,
-      fullName: "Juan Dela Cruz",
-      phone: "+639171000099",
-      role: "PATIENT",
-      timezone: "Asia/Manila",
-      isActive: true,
+    data: {
+      passwordHash: "disabled",
+      isActive: false,
     },
   });
 
