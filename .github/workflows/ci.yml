@@ -363,6 +363,11 @@ jobs:
         run: pnpm test
 
       - name: Production build
+        env:
+          # Schema is already applied with prisma migrate deploy above.
+          # scripts/migrate.mjs tracks a separate root migrations/ history and
+          # would re-run 001_init.sql against the Prisma-migrated database.
+          SKIP_DB_MIGRATE: "1"
         run: pnpm build
 
       - name: Install Playwright Chromium
