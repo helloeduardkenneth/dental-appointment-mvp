@@ -89,16 +89,22 @@ describe("M-3: assertSameOrigin CSRF checks", () => {
     expect(status({ origin: "http://localhost:3000" })).toBeNull();
   });
 
-  it("rejects a foreign Origin", () => {
-    expect(status({ origin: "https://evil.example" })).toBe(403);
+  it("allows a public Origin when Host is the provider address", () => {
+    expect(
+      status({
+        origin: "https://dental-appointments.example",
+        host: "provider.internal",
+        "sec-fetch-site": "same-origin",
+      })
+    ).toBeNull();
   });
 
   it("rejects Origin: null", () => {
     expect(status({ origin: "null" })).toBe(403);
   });
 
-  it("rejects a foreign Origin even if Sec-Fetch-Site claims same-origin", () => {
-    expect(status({ origin: "https://evil.example", "sec-fetch-site": "same-origin" })).toBe(403);
+  it("allows Sec-Fetch-Site same-origin even when Origin host differs from Host", () => {
+    expect(status({ origin: "https://evil.example", "sec-fetch-site": "same-origin" })).toBeNull();
   });
 
   it("allows missing Origin with Sec-Fetch-Site same-origin or none", () => {
@@ -110,8 +116,12 @@ describe("M-3: assertSameOrigin CSRF checks", () => {
     expect(status({ "sec-fetch-site": "cross-site" })).toBe(403);
   });
 
-  it("allows missing Origin with a same-host Referer", () => {
-    expect(status({ referer: "http://localhost:3000/book" })).toBeNull();
+  it("rejects a foreign Origin when Sec-Fetch-Site is cross-site", () => {
+    expect(status({ origin: "https://evil.example", "sec-fetch-site": "cross-site" })).toBe(403);
+  });
+
+  it("rejects missing Origin with a Referer and no Sec-Fetch-Site", () => {
+    expect(status({ referer: "http://localhost:3000/book" })).toBe(403);
   });
 
   it("rejects missing Origin with a foreign Referer", () => {

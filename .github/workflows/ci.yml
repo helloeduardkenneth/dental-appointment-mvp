@@ -10,15 +10,15 @@
 # ALIGNMENT with the scaffold (package.json, re-checked 2026-12-24 15:03 UTC+8):
 #   - "packageManager": "pnpm@10.34.10" -> pnpm/action-setup reads it (no version pinned here)
 #   - "engines": { "node": ">=20.0.0" } -> Node 22 in CI
-#   - root scripts used: lint ("eslint ."), typecheck ("pnpm -r typecheck"),
-#     test ("pnpm --filter @dental/domain test"), build (packages then @dental/web),
+#   - root scripts used: lint ("eslint ."), typecheck ("tsc --noEmit && pnpm -r typecheck"),
+#     test ("pnpm --filter @dental/domain test"), build (packages then Next.js at repo root),
 #     db:generate, db:validate
 #   - @dental/db "db:migrate" = "prisma migrate deploy" (confirmed). CI calls
 #     "prisma migrate deploy" explicitly with --schema for clarity.
 #   - packages: @dental/domain, @dental/db; Prisma schema at packages/db/prisma/schema.prisma (confirmed);
 #     migrations 0001_init + 0002_constraints_and_indexes (constraint/trigger/index names verified)
 #   - pnpm-lock.yaml present -> "pnpm install --frozen-lockfile"
-#   - apps/web (@dental/web, Next.js 15) present
+#   - Next.js 15 App Router lives at the repository root (src/app)
 #   - NOT scaffolded yet: "test:integration" script and /api/v1/health -> handoff items for Software Engineer
 
 name: CI
@@ -268,6 +268,7 @@ jobs:
       SESSION_SECRET: ci-build-only-dummy-session-secret-not-for-production
       SESSION_COOKIE_SECURE: "true"
       NEXT_PUBLIC_APP_URL: http://localhost:3000
+      SKIP_DB_MIGRATE: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -290,5 +291,5 @@ jobs:
         # and vitest fails with 'Failed to resolve entry for package "@dental/domain"'.
         run: pnpm -r --filter './packages/*' build
 
-      - name: Build (apps/web)
+      - name: Build (Next.js)
         run: pnpm build

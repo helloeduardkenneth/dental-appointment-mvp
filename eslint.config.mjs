@@ -10,6 +10,7 @@ export default tseslint.config(
       "**/out/**",
       "**/coverage/**",
       "**/next-env.d.ts",
+      "scripts/**",
     ],
   },
   js.configs.recommended,
@@ -63,9 +64,9 @@ export default tseslint.config(
   // Boundary 3: UI routes and components cannot import Prisma or @dental/db
   {
     files: [
-      "apps/web/src/app/(patient)/**/*.{ts,tsx}",
-      "apps/web/src/app/(dentist)/**/*.{ts,tsx}",
-      "apps/web/src/components/**/*.{ts,tsx}",
+      "src/app/(patient)/**/*.{ts,tsx}",
+      "src/app/(dentist)/**/*.{ts,tsx}",
+      "src/components/**/*.{ts,tsx}",
     ],
     rules: {
       "no-restricted-imports": [
@@ -83,7 +84,7 @@ export default tseslint.config(
   },
   // Boundary 4: apps/web API routes should use @dental/db repositories/mappers, never raw @prisma/client
   {
-    files: ["apps/web/src/app/api/**/*.{ts,tsx}"],
+    files: ["src/app/api/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",

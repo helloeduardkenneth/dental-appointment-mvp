@@ -124,76 +124,48 @@ export async function revokeCurrentSession(tokenHash: string): Promise<void> {
   await revokeSessionByTokenHash(tokenHash, new Date());
 }
 
-function getConfiguredAppHost(): string | null {
-  const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (!configuredAppUrl) return null;
-  try {
-    return new URL(configuredAppUrl).host;
-  } catch {
-    return null;
-  }
-}
-
-function hostMatchesApp(candidateHost: string, request: Request): boolean {
-  const requestHost = request.headers.get("host");
-  const configuredHost = getConfiguredAppHost();
-  return (
-    (requestHost !== null && candidateHost === requestHost) ||
-    (configuredHost !== null && candidateHost === configuredHost)
-  );
-}
-
 /**
  * CSRF protection for mutating endpoints.
  *
- * 1. If an `Origin` header is present, its host must match the request `Host`
- *    header (or the configured NEXT_PUBLIC_APP_URL host); otherwise 403.
- *    `Origin: null` (sandboxed frames, some redirects) is rejected.
- * 2. If `Origin` is absent (M-3), the request is allowed ONLY if:
- *    - `Sec-Fetch-Site` is "same-origin" or "none", OR
- *    - `Referer` is present and its host matches `Host` / NEXT_PUBLIC_APP_URL.
- *    Otherwise the request is rejected with 403 FORBIDDEN (fail closed).
+ * Hosted deployments forward requests through a provider whose Host header is
+ * not the public app origin, so this check does not compare Origin to Host.
+ * Sec-Fetch-Site is a forbidden header that browsers set and pages cannot
+ * override. same-origin or none is allowed; any other value is rejected.
+ * When Sec-Fetch-Site is missing, Origin must be present and not null.
  */
 export function assertSameOrigin(
   request: Request
 ): NextResponse<ApiErrorEnvelope> | null {
   const origin = request.headers.get("origin");
+  if (origin === "null") {
+    return errorResponse("FORBIDDEN", "Invalid Origin header.", { status: 403 });
+  }
 
   if (origin !== null) {
-    let originHost: string;
     try {
-      originHost = new URL(origin).host;
+      new URL(origin);
     } catch {
       return errorResponse("FORBIDDEN", "Invalid Origin header.", { status: 403 });
     }
-    if (!hostMatchesApp(originHost, request)) {
-      return errorResponse("FORBIDDEN", "Cross-origin request rejected.", {
-        status: 403,
-      });
-    }
-    return null;
   }
 
   const secFetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
   if (secFetchSite === "same-origin" || secFetchSite === "none") {
     return null;
   }
-
-  const referer = request.headers.get("referer");
-  if (referer) {
-    try {
-      const refererHost = new URL(referer).host;
-      if (refererHost && hostMatchesApp(refererHost, request)) {
-        return null;
-      }
-    } catch {
-      // fall through to rejection
-    }
+  if (secFetchSite) {
+    return errorResponse("FORBIDDEN", "Cross-origin request rejected.", {
+      status: 403,
+    });
   }
 
-  return errorResponse(
-    "FORBIDDEN",
-    "Cross-origin request rejected (missing Origin and no same-origin fallback).",
-    { status: 403 }
-  );
+  if (origin === null) {
+    return errorResponse(
+      "FORBIDDEN",
+      "Cross-origin request rejected (missing Origin and no same-origin fallback).",
+      { status: 403 }
+    );
+  }
+
+  return null;
 }

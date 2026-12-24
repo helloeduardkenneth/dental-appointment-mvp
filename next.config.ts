@@ -10,6 +10,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: ["@dental/contracts", "@dental/domain", "@dental/db"],
+  serverExternalPackages: ["@prisma/client", "prisma"],
   async headers() {
     return [
       {
