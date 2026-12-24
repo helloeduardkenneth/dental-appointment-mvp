@@ -156,7 +156,27 @@ async function main() {
     }
   }
 
-  // 3. Demo patient login is not seeded. Visitors create their own accounts.
+  // 3. Demo patient login is granted at runtime from BRIGHTSHINE_DEMO_PATIENT_ACCESS.
+  await prisma.user.upsert({
+    where: { email: "demo.patient@brightshine-dental.example" },
+    update: {
+      fullName: "Clara Mendoza",
+      phone: "+63 917 555 0142",
+      role: "PATIENT",
+      isActive: true,
+      passwordHash: "disabled",
+    },
+    create: {
+      email: "demo.patient@brightshine-dental.example",
+      passwordHash: "disabled",
+      fullName: "Clara Mendoza",
+      phone: "+63 917 555 0142",
+      role: "PATIENT",
+      timezone: "Asia/Manila",
+      isActive: true,
+    },
+  });
+
   await prisma.user.updateMany({
     where: { email: "patient@dentalmvp.local" },
     data: {

@@ -1,6 +1,10 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { LoginRequestSchema } from "@dental/contracts";
-import { findUserCredentialsByEmail } from "@dental/db";
+import {
+  DEMO_PATIENT_EMAIL,
+  ensureDemoPatientUser,
+  findUserCredentialsByEmail,
+} from "@dental/db";
 import { assertSameOrigin, createSessionAndAttachCookie } from "@/lib/auth";
 import {
   errorResponse,
@@ -20,8 +24,11 @@ export const runtime = "nodejs";
 
 const STAFF_LOGIN_EMAIL = "dr.santos@dentalmvp.local";
 
-function staffAccessMatches(password: string): boolean {
-  const secret = process.env.BRIGHTSHINE_STAFF_ACCESS?.trim() ?? "";
+function accessSecretMatches(
+  password: string,
+  secretName: "BRIGHTSHINE_STAFF_ACCESS" | "BRIGHTSHINE_DEMO_PATIENT_ACCESS"
+): boolean {
+  const secret = process.env[secretName]?.trim() ?? "";
   if (secret === "") {
     return false;
   }
@@ -67,6 +74,10 @@ export async function POST(request: Request) {
       );
     }
 
+    if (normalizedEmail === DEMO_PATIENT_EMAIL) {
+      await ensureDemoPatientUser();
+    }
+
     const record = await findUserCredentialsByEmail(normalizedEmail);
     if (!record || !record.isActive) {
       await dummyVerifyPassword(parsed.data.password);
@@ -79,7 +90,10 @@ export async function POST(request: Request) {
     const valid =
       (normalizedEmail === STAFF_LOGIN_EMAIL &&
         record.user.role === "DENTIST" &&
-        staffAccessMatches(parsed.data.password)) ||
+        accessSecretMatches(parsed.data.password, "BRIGHTSHINE_STAFF_ACCESS")) ||
+      (normalizedEmail === DEMO_PATIENT_EMAIL &&
+        record.user.role === "PATIENT" &&
+        accessSecretMatches(parsed.data.password, "BRIGHTSHINE_DEMO_PATIENT_ACCESS")) ||
       (await verifyPassword(parsed.data.password, record.passwordHash));
     if (!valid) {
       loginAccountRateLimiter.recordFailure(accountKey);
