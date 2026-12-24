@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, CalendarCheck2, Clock, Globe, RefreshCw } from "lucide-react";
+import { ArrowRight, CalendarCheck2, Clock, Globe, Menu, RefreshCw, X } from "lucide-react";
 import type { AvailabilityResponseDto, DentistDto, ServiceDto } from "@dental/contracts";
 import { DentistAvatar, DentistPortrait } from "@/components/clinic-art";
 import { formatClinicDateLong, formatLocalHHmmTo12h, getClinicTodayString, addDaysToClinicDate } from "@/lib/clinic-time";
 import { apiFetch } from "@/lib/api-client";
 import { CLINIC_NAME } from "@/lib/clinic";
 import { useCurrentUser } from "@/components/app-shell";
-import { BrightshineWordmark } from "@/components/brightshine-mark";
+import { BrightshineLogo, BrightshineWordmark } from "@/components/brightshine-mark";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -53,45 +54,120 @@ export default function HomePage() {
       : me?.user
         ? "Go to Patient Portal"
         : "Sign in";
+  const signInHref = me?.user ? portalHref : "/login";
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.matchMedia("(min-width: 768px)").matches) setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [menuOpen]);
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 bg-[#F3F5F4]/90 backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
-          <Link href="/" aria-label={CLINIC_NAME} className="min-w-0">
-            <BrightshineWordmark />
-          </Link>
-          <nav aria-label="Clinic sections" className="hidden items-center gap-1 text-sm font-medium text-muted-foreground md:flex">
-            <a href="#services" className="inline-flex min-h-11 items-center rounded-md px-3 hover:text-foreground">
-              Services
-            </a>
-            <a href="#team" className="inline-flex min-h-11 items-center rounded-md px-3 hover:text-foreground">
-              Our Team
-            </a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link href={me?.user ? portalHref : "/login"}>{portalLabel}</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href={me?.user?.role === "PATIENT" ? "/book" : "/login?next=/book"}>Book</Link>
-            </Button>
+      <header className="sticky top-0 z-40">
+        <div className="bg-[#F3F5F4]/90 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+            <Link href="/" aria-label={CLINIC_NAME} className="flex min-w-0 items-center gap-2 md:hidden">
+              <BrightshineLogo className="h-7 w-7" />
+              <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.02em] text-foreground">
+                Brightshine Dental
+              </span>
+            </Link>
+            <Link href="/" aria-label={CLINIC_NAME} className="hidden min-w-0 md:block">
+              <BrightshineWordmark />
+            </Link>
+            <nav aria-label="Clinic sections" className="hidden items-center gap-1 text-sm font-medium text-muted-foreground md:flex">
+              <a href="#services" className="inline-flex min-h-11 items-center rounded-md px-3 hover:text-foreground">
+                Services
+              </a>
+              <a href="#team" className="inline-flex min-h-11 items-center rounded-md px-3 hover:text-foreground">
+                Our Team
+              </a>
+            </nav>
+            <div className="hidden items-center gap-2 md:flex">
+              <Button asChild variant="ghost" size="sm">
+                <Link href={signInHref}>{portalLabel}</Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link href={bookHref("/book")}>Book</Link>
+              </Button>
+            </div>
+            <div className="flex items-center gap-2 md:hidden">
+              <Link
+                href={bookHref("/book")}
+                className="inline-flex h-9 items-center rounded-xl bg-[#0F5C54] px-3.5 text-sm font-medium text-white"
+              >
+                Book
+              </Link>
+              <button
+                type="button"
+                aria-label="Toggle navigation menu"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-nav-drawer"
+                onClick={() => setMenuOpen((open) => !open)}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100"
+              >
+                {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+              </button>
+            </div>
           </div>
         </div>
-        <nav aria-label="Clinic sections" className="mx-auto flex max-w-6xl gap-2 px-4 pb-3 md:hidden sm:px-6">
-          <a
-            href="#services"
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-white px-3 text-sm font-medium text-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
-          >
-            Services
-          </a>
-          <a
-            href="#team"
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-white px-3 text-sm font-medium text-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
-          >
-            Our Team
-          </a>
-        </nav>
+        {menuOpen && (
+          <div className="md:hidden">
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              className="fixed inset-0 top-16 z-40 bg-slate-950/20 backdrop-blur-[2px]"
+              onClick={() => setMenuOpen(false)}
+            />
+            <div
+              id="mobile-nav-drawer"
+              className="absolute inset-x-0 top-full z-50 bg-white px-4 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.08)]"
+            >
+              <nav aria-label="Mobile" className="flex flex-col">
+                <a
+                  href="/#services"
+                  className="inline-flex min-h-12 items-center text-base font-medium text-slate-900"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Services
+                </a>
+                <a
+                  href="/#team"
+                  className="inline-flex min-h-12 items-center text-base font-medium text-slate-900"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Our Team
+                </a>
+                <Link
+                  href={signInHref}
+                  className="inline-flex min-h-12 items-center text-base font-medium text-slate-900"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {portalLabel}
+                </Link>
+                <Link
+                  href={bookHref("/book")}
+                  className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#0F5C54] px-4 text-sm font-medium text-white"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Book Appointment
+                </Link>
+              </nav>
+            </div>
+          </div>
+        )}
       </header>
 
       <main id="main">
