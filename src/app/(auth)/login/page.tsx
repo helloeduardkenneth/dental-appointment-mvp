@@ -170,7 +170,7 @@ function LoginFormContent() {
 
           <p className="text-center text-sm text-muted-foreground">
             New patient?{" "}
-            <Link href="/register" className="font-medium text-primary hover:underline">
+            <Link href="/register" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
               Create an account
             </Link>
           </p>

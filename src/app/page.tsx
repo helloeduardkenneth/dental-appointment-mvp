@@ -155,7 +155,7 @@ export default function HomePage() {
                     href={bookHref(
                       `/book?service=${nextSlotQuery.data.service.id}&dentist=${nextSlotQuery.data.dentist.id}&date=${nextSlotQuery.data.date}&step=3`
                     )}
-                    className="mt-5 inline-flex items-center text-sm font-medium text-[#0F5C54]"
+                    className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-[#0F5C54]"
                   >
                     Book this slot
                     <ArrowRight className="ml-1.5 h-4 w-4" />
@@ -285,7 +285,7 @@ export default function HomePage() {
                       )}
                       <Link
                         href={bookHref(`/book?service=${service.id}`)}
-                        className="mt-5 inline-flex items-center text-sm font-medium text-[#0F5C54] md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+                        className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-[#0F5C54] md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:group-focus-within:opacity-100"
                       >
                         Book
                         <ArrowRight className="ml-1.5 h-4 w-4" />
@@ -338,7 +338,7 @@ export default function HomePage() {
                       </p>
                       <Link
                         href={bookHref(`/book?dentist=${dentist.id}&step=2`)}
-                        className="mt-4 inline-flex items-center text-sm font-medium text-[#0F5C54]"
+                        className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-[#0F5C54]"
                       >
                         Book with {dentist.displayName}
                         <ArrowRight className="ml-1.5 h-4 w-4" />

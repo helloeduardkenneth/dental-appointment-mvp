@@ -52,8 +52,7 @@ export function AppShell({
         typeof window !== "undefined"
           ? `${window.location.pathname}${window.location.search}`
           : pathname;
-      const reason = pathname.startsWith("/book") ? "" : "reason=session_expired&";
-      router.replace(`/login?${reason}next=${encodeURIComponent(next)}`);
+      router.replace(`/login?next=${encodeURIComponent(next)}`);
       return;
     }
     if (user.role !== requiredRole) {
