@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PATIENT
+  DENTIST
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum TimeBlockType {
+  BREAK
+  CHAIR_MAINTENANCE
+  HOLIDAY
+  OTHER
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.Text
+  role         UserRole @default(PATIENT)
+  fullName     String   @map("full_name") @db.VarChar(120)
+  phone        String?  @db.VarChar(32)
+  timezone     String   @default("Asia/Manila") @db.VarChar(64)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  sessions              Session[]
+  dentistProfile        DentistProfile?
+  patientAppointments   Appointment[]   @relation("PatientAppointments")
+  cancelledAppointments Appointment[]   @relation("CancelledByAppointments")
+  createdTimeBlocks     TimeBlock[]     @relation("CreatedByTimeBlocks")
+
+  @@map("users")
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model DentistProfile {
+  id                  String   @id @default(uuid()) @db.Uuid
+  userId              String   @unique @map("user_id") @db.Uuid
+  licenseNumber       String?  @unique @map("license_number") @db.VarChar(64)
+  specialty           String?  @db.VarChar(120)
+  bio                 String?  @db.Text
+  clinicTimezone      String   @default("Asia/Manila") @map("clinic_timezone") @db.VarChar(64)
+  defaultBufferMin    Int      @default(10) @map("default_buffer_min") @db.SmallInt
+  isAcceptingBookings Boolean  @default(true) @map("is_accepting_bookings")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user         User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  workingHours WorkingHours[]
+  timeBlocks   TimeBlock[]
+  appointments Appointment[]
+
+  @@map("dentist_profiles")
+}
+
+model WorkingHours {
+  id           String   @id @default(uuid()) @db.Uuid
+  dentistId    String   @map("dentist_id") @db.Uuid
+  dayOfWeek    Int      @map("day_of_week") @db.SmallInt
+  startTimeMin Int      @map("start_time_min") @db.SmallInt
+  endTimeMin   Int      @map("end_time_min") @db.SmallInt
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  dentist DentistProfile @relation(fields: [dentistId], references: [id], onDelete: Cascade)
+
+  @@index([dentistId, dayOfWeek])
+  @@map("working_hours")
+}
+
+model TimeBlock {
+  id          String        @id @default(uuid()) @db.Uuid
+  dentistId   String?       @map("dentist_id") @db.Uuid
+  startsAt    DateTime      @map("starts_at") @db.Timestamptz(6)
+  endsAt      DateTime      @map("ends_at") @db.Timestamptz(6)
+  type        TimeBlockType @default(OTHER)
+  reason      String?       @db.VarChar(300)
+  createdById String?       @map("created_by_id") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  dentist   DentistProfile? @relation(fields: [dentistId], references: [id], onDelete: Cascade)
+  createdBy User?           @relation("CreatedByTimeBlocks", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([dentistId, startsAt, endsAt])
+  @@map("time_blocks")
+}
+
+model Service {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(32)
+  name        String   @db.VarChar(120)
+  description String?  @db.Text
+  durationMin Int      @map("duration_min") @db.SmallInt
+  bufferMin   Int      @default(10) @map("buffer_min") @db.SmallInt
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  appointments Appointment[]
+
+  @@index([isActive])
+  @@map("services")
+}
+
+model Appointment {
+  id                 String            @id @default(uuid()) @db.Uuid
+  patientId          String            @map("patient_id") @db.Uuid
+  dentistId          String            @map("dentist_id") @db.Uuid
+  serviceId          String            @map("service_id") @db.Uuid
+  status             AppointmentStatus @default(PENDING)
+  startsAt           DateTime          @map("starts_at") @db.Timestamptz(6)
+  endsAt             DateTime          @map("ends_at") @db.Timestamptz(6)
+  bufferMin          Int               @default(10) @map("buffer_min") @db.SmallInt
+  blockedUntil       DateTime          @map("blocked_until") @db.Timestamptz(6)
+  notes              String?           @db.Text
+  cancellationReason String?           @map("cancellation_reason") @db.VarChar(300)
+  cancelledAt        DateTime?         @map("cancelled_at") @db.Timestamptz(6)
+  cancelledById      String?           @map("cancelled_by_id") @db.Uuid
+  idempotencyKey     String?           @unique @map("idempotency_key") @db.VarChar(128)
+  version            Int               @default(1)
+  rescheduleCount    Int               @default(0) @map("reschedule_count") @db.SmallInt
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  patient     User           @relation("PatientAppointments", fields: [patientId], references: [id], onDelete: Restrict)
+  dentist     DentistProfile @relation(fields: [dentistId], references: [id], onDelete: Restrict)
+  service     Service        @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  cancelledBy User?          @relation("CancelledByAppointments", fields: [cancelledById], references: [id], onDelete: SetNull)
+
+  @@index([dentistId, startsAt])
+  @@index([patientId, startsAt(sort: Desc)])
+  @@index([status, startsAt])
+  @@map("appointments")
+}

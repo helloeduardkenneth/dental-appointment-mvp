@@ -1,0 +1,53 @@
+# Dental Appointment System — Holiday MVP
+# Owner: DevOps. Local PostgreSQL 16 for development. Run from the repo root.
+# Usage:  cp .env.example .env  &&  docker compose up -d db
+#         docker compose ps        # wait for "healthy"
+#         docker compose down      # stop (keeps data volume)
+#         docker compose down -v   # stop AND delete local data (destructive)
+#
+# Notes:
+# - Server timezone is UTC (storage is timestamptz/UTC per spec). Clinic-local
+#   math (Asia/Manila) happens in the app via CLINIC_TIMEZONE, not in Postgres.
+# - btree_gist is created by infra/postgres/init/01-extensions.sql on FIRST
+#   initialization of the volume only. The Prisma raw-SQL migration also runs
+#   "CREATE EXTENSION IF NOT EXISTS btree_gist;", so migrated DBs are covered.
+# - Schema changes go through "prisma migrate deploy" ONLY. Never "prisma db push".
+
+name: dental-mvp
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dental-mvp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-dental_mvp}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+      TZ: UTC
+      PGTZ: UTC
+    command:
+      - "postgres"
+      - "-c"
+      - "timezone=UTC"
+      - "-c"
+      - "log_timezone=UTC"
+      - "-c"
+      - "log_min_duration_statement=500"   # log slow queries (>500 ms) for local tuning
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"   # bound to localhost only
+    volumes:
+      - dental_pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    shm_size: 128mb
+
+volumes:
+  dental_pg_data:
+    name: dental_mvp_pg_data

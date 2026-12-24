@@ -1,0 +1,273 @@
+# Dental Appointment System — Holiday MVP
+# Owner: DevOps. CI quality gate: lint, typecheck, domain unit tests,
+# PostgreSQL 16 migrations + integration tests, Next.js production build.
+#
+# MIGRATIONS: CI applies schema with "prisma migrate deploy" ONLY.
+# "prisma db push" is forbidden everywhere (it silently drops the btree_gist
+# exclusion constraints, triggers, CHECK constraints and partial indexes).
+#
+# Repo root: this repository (CEO decision 2026-12-24). All paths below are relative to the repo root.
+# ALIGNMENT with the scaffold (package.json, re-checked 2026-12-24 15:03 UTC+8):
+#   - "packageManager": "pnpm@10.34.10" -> pnpm/action-setup reads it (no version pinned here)
+#   - "engines": { "node": ">=20.0.0" } -> Node 22 in CI
+#   - root scripts used: lint ("eslint ."), typecheck ("pnpm -r typecheck"),
+#     test ("pnpm --filter @dental/domain test"), build (packages then @dental/web),
+#     db:generate, db:validate
+#   - @dental/db "db:migrate" = "prisma migrate deploy" (confirmed). CI calls
+#     "prisma migrate deploy" explicitly with --schema for clarity.
+#   - packages: @dental/domain, @dental/db; Prisma schema at packages/db/prisma/schema.prisma (confirmed);
+#     migrations 0001_init + 0002_constraints_and_indexes (constraint/trigger/index names verified)
+#   - pnpm-lock.yaml present -> "pnpm install --frozen-lockfile"
+#   - apps/web (@dental/web, Next.js 15) present
+#   - NOT scaffolded yet: "test:integration" script and /api/v1/health -> handoff items for Software Engineer
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+  # Where the Prisma schema lives. Adjust if Software Engineer places it elsewhere.
+  PRISMA_SCHEMA: packages/db/prisma/schema.prisma
+  # psql/libpq rejects Prisma's "?schema=" query parameter, so SQL checks use DATABASE_URL without it.
+  PGURL: postgresql://dental:ci_password_not_secret@localhost:5432/dental_mvp_test
+
+jobs:
+  # ------------------------------------------------------------------
+  # 1. Lint + Typecheck
+  # ------------------------------------------------------------------
+  static-checks:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+  # ------------------------------------------------------------------
+  # 2. packages/domain unit tests (pure slot math, state machine, TZ)
+  # ------------------------------------------------------------------
+  domain-unit-tests:
+    name: Domain unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Unit tests (packages/domain)
+        env:
+          CLINIC_TIMEZONE: Asia/Manila
+          TZ: UTC
+        run: pnpm --filter @dental/domain test
+
+  # ------------------------------------------------------------------
+  # 3. PostgreSQL 16 + prisma migrate deploy + integration tests
+  # ------------------------------------------------------------------
+  db-integration-tests:
+    name: DB migrations & integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dental
+          POSTGRES_PASSWORD: ci_password_not_secret
+          POSTGRES_DB: dental_mvp_test
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+          TZ: UTC
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dental -d dental_mvp_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://dental:ci_password_not_secret@localhost:5432/dental_mvp_test?schema=public
+      CLINIC_TIMEZONE: Asia/Manila
+      TZ: UTC
+      SESSION_SECRET: ci-only-dummy-session-secret-not-for-production-use
+      SESSION_COOKIE_SECURE: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Verify PostgreSQL 16 and enable btree_gist
+        run: |
+          set -euo pipefail
+          psql "$PGURL" -v ON_ERROR_STOP=1 -c "SHOW server_version;"
+          psql "$PGURL" -v ON_ERROR_STOP=1 -tAc "SHOW server_version_num;" | grep -q '^16' \
+            || { echo "::error::Expected PostgreSQL 16"; exit 1; }
+          psql "$PGURL" -v ON_ERROR_STOP=1 -f infra/postgres/init/01-extensions.sql
+          psql "$PGURL" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT count(*) FROM pg_extension WHERE extname = 'btree_gist';" | grep -qx '1' \
+            || { echo "::error::btree_gist extension is not installed"; exit 1; }
+
+      - name: Guard — migrations must not rely on prisma db push
+        run: |
+          set -euo pipefail
+          # "prisma db push" is forbidden in any script.
+          if grep -RIn --exclude-dir=node_modules --exclude='*.md' -e 'db push' \
+               package.json apps packages 2>/dev/null; then
+            echo "::error::Found 'prisma db push' in package scripts or code. Use 'prisma migrate deploy'."
+            exit 1
+          fi
+          # Local-only "prisma migrate dev" is allowed in dev scripts, but never without --create-only
+          # in a deploy/CI script. Warn so reviewers can check.
+          if grep -RIn --exclude-dir=node_modules --exclude='*.md' -e 'prisma migrate dev' \
+               package.json apps packages 2>/dev/null | grep -v -- '--create-only'; then
+            echo "::warning::Found 'prisma migrate dev' in scripts. It is for local development only; CI/CD uses 'prisma migrate deploy'."
+          fi
+
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
+      - name: Validate Prisma schema
+        run: pnpm db:validate
+
+      - name: Apply migrations (prisma migrate deploy)
+        run: pnpm --filter @dental/db exec prisma migrate deploy --schema=prisma/schema.prisma
+
+      - name: Migration status (fails if pending or failed migrations remain)
+        run: pnpm --filter @dental/db exec prisma migrate status --schema=prisma/schema.prisma
+
+      - name: Verify _prisma_migrations history
+        run: |
+          set -euo pipefail
+          psql "$PGURL" -v ON_ERROR_STOP=1 -c \
+            "SELECT migration_name, finished_at IS NOT NULL AS finished, rolled_back_at FROM _prisma_migrations ORDER BY started_at;"
+          failed=$(psql "$PGURL" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NULL OR rolled_back_at IS NOT NULL;")
+          [ "$failed" = "0" ] || { echo "::error::$failed unfinished/rolled-back migration(s) in _prisma_migrations"; exit 1; }
+
+      - name: Verify btree_gist exclusion constraints, trigger and partial indexes survived migrations
+        run: |
+          set -euo pipefail
+          psql "$PGURL" -v ON_ERROR_STOP=1 -c \
+            "SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE contype = 'x' ORDER BY conname;"
+          for c in appointments_no_dentist_overlap_excl working_hours_no_overlap_excl; do
+            n=$(psql "$PGURL" -v ON_ERROR_STOP=1 -tAc \
+              "SELECT count(*) FROM pg_constraint WHERE contype = 'x' AND conname = '$c';")
+            [ "$n" = "1" ] || { echo "::error::Exclusion constraint $c missing after migrate deploy"; exit 1; }
+          done
+          t=$(psql "$PGURL" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT count(*) FROM pg_trigger WHERE tgname = 'trg_appointments_set_blocked_until' AND NOT tgisinternal;")
+          [ "$t" = "1" ] || { echo "::error::Trigger trg_appointments_set_blocked_until missing"; exit 1; }
+          i=$(psql "$PGURL" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT count(*) FROM pg_indexes WHERE indexname = 'users_email_lower_uq';")
+          [ "$i" = "1" ] || { echo "::error::Index users_email_lower_uq missing"; exit 1; }
+          psql "$PGURL" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT count(*) FROM pg_extension WHERE extname = 'btree_gist';" | grep -qx '1' \
+            || { echo "::error::btree_gist missing after migrations"; exit 1; }
+
+      - name: Seed twice (idempotency check)
+        run: |
+          set -euo pipefail
+          counts() {
+            psql "$PGURL" -v ON_ERROR_STOP=1 -tA -F',' -c "
+              SELECT (SELECT count(*) FROM users), (SELECT count(*) FROM dentist_profiles),
+                     (SELECT count(*) FROM working_hours), (SELECT count(*) FROM services),
+                     (SELECT count(*) FROM time_blocks);"
+          }
+          pnpm db:seed
+          first="$(counts)"
+          echo "counts after seed run 1 (users,dentist_profiles,working_hours,services,time_blocks): $first"
+          pnpm db:seed
+          second="$(counts)"
+          echo "counts after seed run 2 (users,dentist_profiles,working_hours,services,time_blocks): $second"
+          [ "$first" = "$second" ] || { echo "::error::Seed is not idempotent: $first -> $second"; exit 1; }
+
+      - name: Integration tests
+        # Requires a root "test:integration" script (DB-backed tests against DATABASE_URL).
+        # Handoff: Software Engineer to add it; until then this step fails deliberately
+        # rather than silently skipping integration coverage.
+        run: |
+          if ! node -e "process.exit(require('./package.json').scripts?.['test:integration'] ? 0 : 1)"; then
+            echo "::error::Root package.json has no 'test:integration' script yet (handoff to Software Engineer)."
+            exit 1
+          fi
+          pnpm test:integration
+
+  # ------------------------------------------------------------------
+  # 4. Next.js production build
+  # ------------------------------------------------------------------
+  build:
+    name: Next.js build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [static-checks, domain-unit-tests]
+    env:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Dummy build-time values only — never real secrets. Build must not connect to a DB.
+      DATABASE_URL: postgresql://build:build@localhost:5432/dental_build?schema=public
+      CLINIC_TIMEZONE: Asia/Manila
+      SESSION_SECRET: ci-build-only-dummy-session-secret-not-for-production
+      SESSION_COOKIE_SECURE: "true"
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
+      - name: Build (apps/web)
+        run: pnpm build

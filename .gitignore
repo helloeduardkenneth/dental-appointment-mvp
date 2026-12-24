@@ -1,0 +1,14 @@
+node_modules/
+.next/
+dist/
+out/
+coverage/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+
+# DevOps: database backups contain patient data — never commit
+infra/backups/
+*.dump
+*.dump.sha256

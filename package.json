@@ -1,0 +1,28 @@
+{
+  "name": "dental-mvp",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @dental/web dev",
+    "build": "pnpm -r --filter './packages/*' build && pnpm --filter @dental/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "pnpm --filter @dental/domain test && pnpm --filter @dental/web test",
+    "test:watch": "pnpm --filter @dental/domain test:watch",
+    "db:validate": "pnpm --filter @dental/db db:validate",
+    "db:generate": "pnpm --filter @dental/db db:generate",
+    "db:migrate": "pnpm --filter @dental/db db:migrate",
+    "db:seed": "pnpm --filter @dental/db db:seed",
+    "test:integration": "pnpm --filter @dental/db test:integration"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.27.0",
+    "@types/node": "^22.15.18",
+    "eslint": "^9.27.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.32.1"
+  }
+}
