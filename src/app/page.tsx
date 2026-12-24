@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, RefreshCw } from "lucide-react";
-import type { DentistDto, ServiceDto } from "@dental/contracts";
+import { ArrowRight, Clock, RefreshCw } from "lucide-react";
+import type { AvailabilityResponseDto, DentistDto, ServiceDto } from "@dental/contracts";
+import { ClinicHeroArt, DentistAvatar } from "@/components/clinic-art";
+import { formatClinicDateLong, formatLocalHHmmTo12h, getClinicTodayString, addDaysToClinicDate } from "@/lib/clinic-time";
 import { apiFetch } from "@/lib/api-client";
 import { CLINIC_NAME } from "@/lib/clinic";
 import { useCurrentUser } from "@/components/app-shell";
@@ -11,15 +13,6 @@ import { BrightshineWordmark } from "@/components/brightshine-mark";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-
-function initials(name: string): string {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(-2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
 
 export default function HomePage() {
   const { data: me } = useCurrentUser();
@@ -30,6 +23,24 @@ export default function HomePage() {
   const dentistsQuery = useQuery({
     queryKey: ["dentists"],
     queryFn: () => apiFetch<DentistDto[]>("/api/v1/dentists"),
+  });
+  const today = getClinicTodayString();
+  const firstService = servicesQuery.data?.[0];
+  const firstDentist = dentistsQuery.data?.[0];
+  const nextSlotQuery = useQuery({
+    queryKey: ["availability", "landing", firstDentist?.id, firstService?.id, today],
+    queryFn: async () => {
+      for (let offset = 0; offset < 7; offset += 1) {
+        const date = addDaysToClinicDate(today, offset);
+        const data = await apiFetch<AvailabilityResponseDto>(
+          `/api/v1/availability?dentistId=${encodeURIComponent(firstDentist!.id)}&serviceId=${encodeURIComponent(firstService!.id)}&date=${encodeURIComponent(date)}`
+        );
+        const slot = data.slots.find((item) => item.available);
+        if (slot) return { date, slot, dentist: firstDentist!, service: firstService! };
+      }
+      return null;
+    },
+    enabled: Boolean(firstDentist && firstService),
   });
 
   const portalHref =
@@ -44,8 +55,8 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/" aria-label={CLINIC_NAME}>
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+          <Link href="/" aria-label={CLINIC_NAME} className="min-w-0">
             <BrightshineWordmark />
           </Link>
           <nav className="hidden items-center gap-5 text-sm font-medium text-muted-foreground md:flex">
@@ -90,8 +101,32 @@ export default function HomePage() {
             </div>
           </div>
 
-          <aside className="rounded-xl border border-border bg-card p-6 shadow-paper-sm lg:col-span-5">
-            <h2 className="font-display text-[22px] font-medium tracking-[-0.015em] sm:text-[26px]">
+          <aside className="space-y-4 lg:col-span-5">
+            <ClinicHeroArt />
+            <div className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm">
+            <h2 className="text-[22px] font-semibold tracking-[-0.015em]">
+              Next available visit
+            </h2>
+            {nextSlotQuery.data ? (
+              <p className="mt-3 text-sm text-foreground">
+                {formatClinicDateLong(nextSlotQuery.data.date)} ·{" "}
+                <span className="tabular-nums font-semibold">
+                  {formatLocalHHmmTo12h(nextSlotQuery.data.slot.localStart)}
+                </span>
+                <span className="mt-1 block text-muted-foreground">
+                  {nextSlotQuery.data.service.name} with {nextSlotQuery.data.dentist.displayName}
+                </span>
+              </p>
+            ) : (
+              <p className="mt-3 text-sm text-muted-foreground">
+                {nextSlotQuery.isLoading || servicesQuery.isLoading || dentistsQuery.isLoading
+                  ? "Checking open times…"
+                  : "No open slot in the next week."}
+              </p>
+            )}
+            </div>
+            <div className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm">
+            <h2 className="text-[22px] font-semibold tracking-[-0.015em]">
               Clinic availability
             </h2>
             <p className="mt-3 text-sm text-muted-foreground">
@@ -104,6 +139,7 @@ export default function HomePage() {
               <p>Lock in a 15-min slot</p>
             </div>
             <p className="mt-5 text-sm font-medium text-primary">Conflict-free scheduling</p>
+            </div>
           </aside>
         </section>
 
@@ -157,24 +193,31 @@ export default function HomePage() {
                 Clinic schedule is being updated. Sign in or check back shortly.
               </p>
             ) : (
-              <ul className="divide-y border-y border-border">
+              <ul className="grid gap-4 sm:grid-cols-2">
                 {servicesQuery.data.map((service) => (
                   <li
                     key={service.id}
-                    className="grid gap-3 py-5 sm:grid-cols-[1fr_auto] sm:items-center"
+                    className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm"
                   >
-                    <div>
-                      <p className="text-[17px] font-semibold text-foreground">{service.name}</p>
-                      {service.description && (
-                        <p className="mt-1 max-w-[65ch] text-sm leading-[1.6] text-muted-foreground">
-                          {service.description}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <span className="tabular-nums text-sm font-semibold text-foreground">
-                        {service.durationMin} min
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E7F3F1] text-[#0F5C54]">
+                        <Clock className="h-5 w-5" aria-hidden="true" />
                       </span>
+                      <div>
+                        <p className="text-[17px] font-semibold text-foreground">{service.name}</p>
+                        {service.description && (
+                          <p className="mt-1 text-sm leading-[1.6] text-muted-foreground">
+                            {service.description}
+                          </p>
+                        )}
+                        <p className="mt-2 text-sm text-muted-foreground">
+                          <span className="tabular-nums font-semibold text-foreground">{service.durationMin} min</span>
+                          {" · "}
+                          <span className="tabular-nums">{service.bufferMin} min</span> buffer
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex justify-end">
                       <Button asChild variant="outline" size="sm">
                         <Link
                           href={
@@ -224,9 +267,7 @@ export default function HomePage() {
                     key={dentist.id}
                     className="flex items-center gap-4 rounded-xl border border-border bg-card p-5 shadow-paper-xs"
                   >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent font-display text-lg text-accent-foreground">
-                      {initials(dentist.displayName)}
-                    </span>
+                    <DentistAvatar name={dentist.displayName} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-foreground">{dentist.displayName}</p>
                       <p className="text-sm text-muted-foreground">
@@ -238,7 +279,7 @@ export default function HomePage() {
                         href={
                           me?.user?.role === "PATIENT"
                             ? `/book?dentist=${dentist.id}&step=2`
-                            : `/login?next=${encodeURIComponent("/book")}`
+                            : `/login?next=${encodeURIComponent(`/book?dentist=${dentist.id}&step=2`)}`
                         }
                       >
                         Book

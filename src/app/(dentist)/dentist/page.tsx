@@ -14,12 +14,14 @@ import type { AppointmentDto, TimeBlockDto } from "@dental/contracts";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import {
   addDaysToClinicDate,
+  formatClinicDateIso,
   formatClinicDateLong,
   formatClinicTime12h,
   getClinicTodayString,
 } from "@/lib/clinic-time";
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
+import { EmptyStateArt } from "@/components/clinic-art";
 import { StatusBadge, TimeBlockBadge } from "@/components/status-badge";
 import { TimeBlockFormDialog } from "@/components/time-block-form-dialog";
 import { useToast } from "@/components/toast-provider";
@@ -76,6 +78,16 @@ function DentistDailyBoardContent() {
     queryFn: () =>
       apiFetch<TimeBlockDto[]>(
         `/api/v1/time-blocks?date=${encodeURIComponent(date)}`
+      ),
+  });
+
+  const weekFrom = `${addDaysToClinicDate(clinicToday, -6)}T00:00:00+08:00`;
+  const weekTo = `${addDaysToClinicDate(clinicToday, 1)}T00:00:00+08:00`;
+  const weekQuery = useQuery({
+    queryKey: ["appointments", "dentist", "week", weekFrom, weekTo],
+    queryFn: () =>
+      apiFetch<AppointmentDto[]>(
+        `/api/v1/appointments?from=${encodeURIComponent(weekFrom)}&to=${encodeURIComponent(weekTo)}`
       ),
   });
 
@@ -153,34 +165,39 @@ function DentistDailyBoardContent() {
             </p>
           </div>
 
-          <Button type="button" onClick={() => setBlockModalOpen(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            Block time
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-slate-200/80 bg-white px-3 py-1 text-xs font-medium text-muted-foreground">
+              Asia/Manila
+            </span>
+            <Button type="button" onClick={() => setBlockModalOpen(true)}>
+              <Plus className="mr-1.5 h-4 w-4" />
+              Block time
+            </Button>
+          </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-muted-foreground">
-          <span className="tabular-nums font-semibold text-foreground">
-            {appointmentsQuery.data?.length ?? 0}
-          </span>{" "}
-          Appointments
-          <span className="mx-2 text-border-strong">·</span>
-          <span className="tabular-nums">
-            {(appointmentsQuery.data ?? []).filter((a) => a.status === "PENDING").length}
-          </span>{" "}
-          Pending
-          <span className="mx-2 text-border-strong">·</span>
-          <span className="tabular-nums">
-            {(appointmentsQuery.data ?? []).filter((a) => a.status === "CONFIRMED").length}
-          </span>{" "}
-          Confirmed
-          <span className="mx-2 text-border-strong">·</span>
-          <span className="tabular-nums">
-            {(appointmentsQuery.data ?? []).filter((a) => a.status === "COMPLETED").length}
-          </span>{" "}
-          Completed
-          <span className="mx-2 text-border-strong">·</span>
-          <span className="tabular-nums">{timeBlocksQuery.data?.length ?? 0}</span> Blocks
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          {[
+            ["Total Today", appointmentsQuery.data?.length ?? 0],
+            ["Pending", (appointmentsQuery.data ?? []).filter((a) => a.status === "PENDING").length],
+            ["Confirmed", (appointmentsQuery.data ?? []).filter((a) => a.status === "CONFIRMED").length],
+            ["Completed", (appointmentsQuery.data ?? []).filter((a) => a.status === "COMPLETED").length],
+            [
+              "Blocked Hours",
+              (
+                (timeBlocksQuery.data ?? []).reduce(
+                  (sum, block) =>
+                    sum + (new Date(block.endsAt).getTime() - new Date(block.startsAt).getTime()),
+                  0
+                ) / 3_600_000
+              ).toFixed(1),
+            ],
+          ].map(([label, value]) => (
+            <div key={String(label)} className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm">
+              <p className="text-xs font-medium text-muted-foreground">{label}</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
+            </div>
+          ))}
         </div>
 
         {/* Date Switcher */}
@@ -196,7 +213,8 @@ function DentistDailyBoardContent() {
           </Button>
           <Button
             type="button"
-            variant={date === clinicToday ? "default" : "outline"}
+            variant="outline"
+            className={date === clinicToday ? "border-[#0F5C54]/30 bg-[#E7F3F1] text-[#0F5C54]" : undefined}
             size="sm"
             onClick={() => setDate(clinicToday)}
           >
@@ -220,6 +238,8 @@ function DentistDailyBoardContent() {
           />
         </div>
 
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]">
+        <div>
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4].map((n) => (
@@ -250,7 +270,8 @@ function DentistDailyBoardContent() {
         ) : rows.length === 0 ? (
           <Card>
             <CardContent className="py-10 text-center">
-              <p className="text-sm font-medium text-foreground">
+              <EmptyStateArt kind="board" />
+              <p className="mt-3 text-sm font-medium text-foreground">
                 No appointments or time blocks on {formatClinicDateLong(date)}.
               </p>
               <Button
@@ -419,6 +440,91 @@ function DentistDailyBoardContent() {
             })}
           </div>
         )}
+        </div>
+        <aside className="space-y-4">
+          <Card>
+            <CardContent className="space-y-3 p-5 pt-5 sm:pt-5">
+              <h2 className="text-sm font-semibold">Chair utilization</h2>
+              {(() => {
+                const bookedMin = (appointmentsQuery.data ?? [])
+                  .filter((a) => a.status !== "CANCELLED" && a.status !== "NO_SHOW")
+                  .reduce((sum, a) => sum + (new Date(a.endsAt).getTime() - new Date(a.startsAt).getTime()) / 60000, 0);
+                const blockedMin = (timeBlocksQuery.data ?? []).reduce(
+                  (sum, b) => sum + (new Date(b.endsAt).getTime() - new Date(b.startsAt).getTime()) / 60000,
+                  0
+                );
+                const openMin = Math.max(0, 9 * 60 - bookedMin - blockedMin);
+                const total = Math.max(1, bookedMin + blockedMin + openMin);
+                return (
+                  <div className="space-y-2">
+                    <div className="flex h-3 overflow-hidden rounded-full bg-muted">
+                      <span className="bg-[#0F5C54]" style={{ width: `${(bookedMin / total) * 100}%` }} />
+                      <span className="bg-[#C4A15A]" style={{ width: `${(blockedMin / total) * 100}%` }} />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Booked {Math.round(bookedMin)} min · Blocked {Math.round(blockedMin)} min · Open {Math.round(openMin)} min
+                    </p>
+                  </div>
+                );
+              })()}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="space-y-3 p-5 pt-5 sm:pt-5">
+              <h2 className="text-sm font-semibold">7-day appointment volume</h2>
+              <div className="flex h-28 items-end gap-1">
+                {Array.from({ length: 7 }, (_, index) => {
+                  const day = addDaysToClinicDate(clinicToday, index - 6);
+                  const count = (weekQuery.data ?? []).filter(
+                    (appt) => formatClinicDateIso(appt.startsAt) === day
+                  ).length;
+                  const max = Math.max(
+                    1,
+                    ...Array.from({ length: 7 }, (_, i) => {
+                      const d = addDaysToClinicDate(clinicToday, i - 6);
+                      return (weekQuery.data ?? []).filter((appt) => formatClinicDateIso(appt.startsAt) === d).length;
+                    })
+                  );
+                  return (
+                    <div key={day} className="flex flex-1 flex-col items-center gap-1">
+                      <div
+                        className="w-full rounded-t bg-[#0F5C54]/80"
+                        style={{ height: `${Math.max(8, (count / max) * 96)}px` }}
+                        title={`${formatClinicDateLong(day)}: ${count}`}
+                      />
+                      <span className="text-[10px] tabular-nums text-muted-foreground">{count}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="space-y-2 p-5 pt-5 sm:pt-5">
+              <h2 className="text-sm font-semibold">Next up</h2>
+              {(() => {
+                const next = (appointmentsQuery.data ?? [])
+                  .filter((a) => a.status === "PENDING" || a.status === "CONFIRMED")
+                  .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+                  .find((a) => new Date(a.startsAt).getTime() >= nowMs);
+                return next ? (
+                  <p className="text-sm">
+                    <span className="font-semibold tabular-nums">{formatClinicTime12h(next.startsAt)}</span>
+                    {" · "}
+                    {next.patientName}
+                    <span className="mt-1 block text-muted-foreground">{next.serviceName}</span>
+                  </p>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No remaining visits on this day.</p>
+                );
+              })()}
+              <Button type="button" variant="outline" size="sm" onClick={() => setBlockModalOpen(true)}>
+                Block lunch 12–1
+              </Button>
+            </CardContent>
+          </Card>
+        </aside>
+        </div>
       </div>
 
       <TimeBlockFormDialog

@@ -49,7 +49,7 @@ export function BrightshineWordmark({
         className={cn(
           "font-display font-medium tracking-[-0.015em]",
           size === "sm" && "text-base",
-          size === "md" && "hidden text-lg sm:inline",
+          size === "md" && "text-sm sm:text-lg",
           size === "lg" && "text-2xl",
           inverted ? "text-primary-foreground" : "text-foreground"
         )}

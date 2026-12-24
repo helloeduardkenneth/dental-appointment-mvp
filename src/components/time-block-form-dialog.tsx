@@ -26,7 +26,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-const TIME_OPTIONS = generate15MinTimeOptions();
+const TIME_OPTIONS = [
+  ...generate15MinTimeOptions().filter((t) => t >= "08:00" && t <= "18:00"),
+  ...generate15MinTimeOptions().filter((t) => t < "08:00" || t > "18:00"),
+];
 
 const BLOCK_TYPES: Array<{ value: TimeBlockType; label: string }> = [
   { value: "BREAK", label: "Break" },

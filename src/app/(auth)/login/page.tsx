@@ -107,6 +107,7 @@ function LoginFormContent() {
                 type="email"
                 autoComplete="email"
                 autoFocus
+                required
                 disabled={loginMutation.isPending}
                 aria-invalid={Boolean(errors.email)}
                 {...register("email")}
@@ -123,6 +124,7 @@ function LoginFormContent() {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
+                  required
                   disabled={loginMutation.isPending}
                   aria-invalid={Boolean(errors.password)}
                   className="pr-10"

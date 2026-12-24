@@ -21,6 +21,7 @@ import {
 } from "@/lib/clinic-time";
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
+import { DentistAvatar, EmptyStateArt } from "@/components/clinic-art";
 import { SlotGrid } from "@/components/slot-grid";
 import { StatusBadge } from "@/components/status-badge";
 import { useToast } from "@/components/toast-provider";
@@ -275,7 +276,8 @@ function PatientAppointmentsContent() {
         ) : displayed.length === 0 ? (
           <Card>
             <CardContent className="py-10 text-center">
-              <p className="text-sm font-medium text-foreground">
+              <EmptyStateArt kind="appointments" />
+              <p className="mt-3 text-sm font-medium text-foreground">
                 {tab === "upcoming"
                   ? "No upcoming appointments."
                   : "No past appointments yet."}
@@ -316,7 +318,10 @@ function PatientAppointmentsContent() {
 
                     <div className="text-sm">
                       <p className="font-semibold text-foreground">{appt.serviceName}</p>
-                      <p className="text-muted-foreground">{appt.dentistName}</p>
+                      <p className="mt-1 flex items-center gap-2 text-muted-foreground">
+                        <DentistAvatar name={appt.dentistName} className="h-7 w-7" />
+                        {appt.dentistName}
+                      </p>
                       {appt.notes && (
                         <p className="mt-1 text-xs text-muted-foreground">
                           Notes: {appt.notes}

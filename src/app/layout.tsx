@@ -4,16 +4,6 @@ import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const fraunces = localFont({
-  src: [
-    { path: "../fonts/fraunces-400.ttf", weight: "400", style: "normal" },
-    { path: "../fonts/fraunces-500.ttf", weight: "500", style: "normal" },
-    { path: "../fonts/fraunces-600.ttf", weight: "600", style: "normal" },
-  ],
-  variable: "--font-display",
-  display: "swap",
-});
-
 const plusJakarta = localFont({
   src: [
     { path: "../fonts/plus-jakarta-400.ttf", weight: "400", style: "normal" },
@@ -33,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${plusJakarta.variable}`}>
+    <html lang="en" className={plusJakarta.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

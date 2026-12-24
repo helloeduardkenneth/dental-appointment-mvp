@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import {
   RegisterRequestSchema,
   type AuthUserData,
@@ -27,6 +27,7 @@ export default function RegisterPage() {
   const { toast } = useToast();
   const [formError, setFormError] = React.useState<string | null>(null);
   const [duplicateEmail, setDuplicateEmail] = React.useState<string | null>(null);
+  const [showPassword, setShowPassword] = React.useState(false);
 
   const { data: meData } = useCurrentUser();
   React.useEffect(() => {
@@ -102,6 +103,7 @@ export default function RegisterPage() {
                 id="name"
                 autoComplete="name"
                 autoFocus
+                required
                 disabled={registerMutation.isPending}
                 aria-invalid={Boolean(errors.name)}
                 {...register("name")}
@@ -117,6 +119,7 @@ export default function RegisterPage() {
                 id="email"
                 type="email"
                 autoComplete="email"
+                required
                 disabled={registerMutation.isPending}
                 aria-invalid={Boolean(errors.email || duplicateEmail)}
                 {...register("email")}
@@ -140,14 +143,27 @@ export default function RegisterPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                disabled={registerMutation.isPending}
-                aria-invalid={Boolean(errors.password)}
-                {...register("password")}
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  required
+                  disabled={registerMutation.isPending}
+                  aria-invalid={Boolean(errors.password)}
+                  className="pr-10"
+                  {...register("password")}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
               <p className="text-xs text-muted-foreground">At least 8 characters</p>
               {errors.password && (
                 <p className="text-xs text-destructive">{errors.password.message}</p>

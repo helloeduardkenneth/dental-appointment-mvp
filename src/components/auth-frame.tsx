@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrightshineWordmark } from "@/components/brightshine-mark";
+import { AuthTextureArt } from "@/components/clinic-art";
 
 export function AuthFrame({
   title,
@@ -16,15 +17,16 @@ export function AuthFrame({
       <section className="hidden bg-primary px-10 py-12 text-primary-foreground lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12">
         <BrightshineWordmark inverted size="lg" />
         <div>
-          <h1 className="max-w-[14ch] font-display text-[34px] font-medium leading-[1.18] tracking-[-0.02em]">
+          <p className="max-w-[16ch] text-[34px] font-medium leading-[1.18] tracking-[-0.02em]">
             Calm, punctual dental care starts before you reach the chair.
-          </h1>
+          </p>
           <ul className="mt-8 space-y-3 text-[15px] leading-[1.65] text-primary-foreground/90">
             <li>Real-time 15-min slots</li>
             <li>Direct dentist schedule</li>
             <li>Asia/Manila clinic time</li>
           </ul>
         </div>
+        <AuthTextureArt className="max-w-xs opacity-90" />
         <p className="text-sm text-primary-foreground/80">Brightshine Dental Clinic</p>
       </section>
 
@@ -32,7 +34,7 @@ export function AuthFrame({
         <div className="mb-6 flex items-center justify-between lg:hidden">
           <BrightshineWordmark size="sm" />
           <Link href="/" className="text-sm font-medium text-primary">
-            Back to home
+            Back to Brightshine Dental
           </Link>
         </div>
         <div className="mx-auto w-full max-w-md">

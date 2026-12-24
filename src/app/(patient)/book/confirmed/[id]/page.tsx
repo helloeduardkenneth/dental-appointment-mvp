@@ -7,7 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2 } from "lucide-react";
 import type { AppointmentDto } from "@dental/contracts";
 import { apiFetch } from "@/lib/api-client";
-import { formatClinicDateFull, formatClinicTime12h } from "@/lib/clinic-time";
+import { formatClinicDateLong, formatClinicTime12h } from "@/lib/clinic-time";
+import { DentistAvatar } from "@/components/clinic-art";
 import { AppShell } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert } from "@/components/ui/alert";
@@ -85,12 +86,15 @@ export default function BookingConfirmedPage() {
                 </div>
                 <div className="flex justify-between gap-4 px-4 py-3">
                   <dt className="text-muted-foreground">Dentist</dt>
-                  <dd className="font-medium text-right">{query.data.dentistName}</dd>
+                  <dd className="flex items-center justify-end gap-2 font-medium text-right">
+                    <DentistAvatar name={query.data.dentistName} className="h-8 w-8" />
+                    {query.data.dentistName}
+                  </dd>
                 </div>
                 <div className="flex justify-between gap-4 px-4 py-3">
                   <dt className="text-muted-foreground">Date</dt>
                   <dd className="font-medium text-right">
-                    {formatClinicDateFull(query.data.startsAt)}
+                    {formatClinicDateLong(query.data.startsAt)}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4 px-4 py-3">

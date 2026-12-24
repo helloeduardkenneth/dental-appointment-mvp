@@ -10,7 +10,7 @@ import {
   getClinicDayBoundsUtc,
   workingWindowToUtc,
 } from "@dental/domain";
-import { requireAuth } from "@/lib/auth";
+import { getSessionContext, requireAuth } from "@/lib/auth";
 import {
   errorResponse,
   getClinicTimezone,
@@ -23,9 +23,6 @@ export const runtime = "nodejs";
 
 export async function GET(request: Request) {
   try {
-    const auth = await requireAuth();
-    if (!auth.ok) return auth.response;
-
     const url = new URL(request.url);
     const parsed = AvailabilityQuerySchema.safeParse({
       dentistId: url.searchParams.get("dentistId") ?? undefined,
@@ -40,6 +37,26 @@ export async function GET(request: Request) {
     }
 
     const { dentistId, serviceId, date, excludeAppointmentId } = parsed.data;
+
+    // Public slot reads carry no patient identity. Excluding an appointment
+    // still requires a signed-in owner so reschedule cannot probe other visits.
+    let requestingUserId = "";
+    let requestingRole: "PATIENT" | "DENTIST" = "PATIENT";
+    let requestingDentistProfileId: string | null = null;
+    if (excludeAppointmentId) {
+      const auth = await requireAuth();
+      if (!auth.ok) return auth.response;
+      requestingUserId = auth.user.id;
+      requestingRole = auth.user.role;
+      requestingDentistProfileId = auth.user.dentistProfileId;
+    } else {
+      const session = await getSessionContext();
+      if (session) {
+        requestingUserId = session.user.id;
+        requestingRole = session.user.role;
+        requestingDentistProfileId = session.user.dentistProfileId;
+      }
+    }
 
     const [dentist, service] = await Promise.all([
       findActiveDentistById(dentistId),
@@ -72,9 +89,9 @@ export async function GET(request: Request) {
       dayStartUtc: dayBounds.startUtc,
       dayEndUtc: dayBounds.endUtc,
       excludeAppointmentId,
-      requestingUserId: auth.user.id,
-      requestingRole: auth.user.role,
-      requestingDentistProfileId: auth.user.dentistProfileId,
+      requestingUserId,
+      requestingRole,
+      requestingDentistProfileId,
     });
 
     if (!scheduleResult.ok) {

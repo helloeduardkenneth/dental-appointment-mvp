@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/toast-provider";
 import { BrightshineWordmark } from "@/components/brightshine-mark";
+import { DentistAvatar } from "@/components/clinic-art";
 
 export function useCurrentUser() {
   return useQuery({
@@ -47,7 +48,12 @@ export function AppShell({
   React.useEffect(() => {
     if (isLoading || loggingOutRef.current) return;
     if (isError || !user) {
-      router.replace(`/login?reason=session_expired&next=${encodeURIComponent(pathname)}`);
+      const next =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}`
+          : pathname;
+      const reason = pathname.startsWith("/book") ? "" : "reason=session_expired&";
+      router.replace(`/login?${reason}next=${encodeURIComponent(next)}`);
       return;
     }
     if (user.role !== requiredRole) {
@@ -93,14 +99,16 @@ export function AppShell({
           { href: "/appointments", label: "My Appointments", mobileLabel: "Appointments", Icon: ListChecks },
         ]
       : [
-          { href: "/dentist", label: "Daily Board", mobileLabel: "Schedule", Icon: CalendarDays },
-          { href: "/dentist/time-blocks", label: "Time Blocks", mobileLabel: "Time blocks", Icon: Clock },
+          { href: "/dentist", label: "Daily Board", mobileLabel: "Daily Board", Icon: CalendarDays },
+          { href: "/dentist/time-blocks", label: "Time Blocks", mobileLabel: "Time Blocks", Icon: Clock },
         ];
+
+  const isDentist = requiredRole === "DENTIST";
 
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-8">
       <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-6">
             <Link
               href={requiredRole === "DENTIST" ? "/dentist" : "/"}
@@ -114,6 +122,7 @@ export function AppShell({
               )}
             </Link>
 
+            {!isDentist && (
             <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
               {navItems.map((item) => {
                 const active =
@@ -137,6 +146,7 @@ export function AppShell({
                 );
               })}
             </nav>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
@@ -149,8 +159,8 @@ export function AppShell({
               <span className="md:hidden">Manila</span>
             </span>
 
-            <div className="hidden text-right sm:block">
-              <p className="text-xs font-medium leading-tight text-foreground">{user.name}</p>
+            <div className="min-w-0 text-right">
+              <p className="truncate text-xs font-medium leading-tight text-foreground">{user.name}</p>
               <p className="text-[12px] leading-tight text-muted-foreground">
                 {user.role === "DENTIST" ? "Dentist" : "Patient"}
               </p>
@@ -171,11 +181,50 @@ export function AppShell({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+      <div className={cn(isDentist && "lg:flex")}>
+        {isDentist && (
+          <aside className="hidden w-60 shrink-0 border-r border-slate-200/80 bg-white lg:flex lg:flex-col">
+            <nav aria-label="Staff" className="flex flex-1 flex-col gap-1 p-4">
+              {navItems.map((item) => {
+                const active =
+                  item.href === "/dentist"
+                    ? pathname === "/dentist"
+                    : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-sm",
+                      active
+                        ? "bg-[#E7F3F1] font-semibold text-[#0F5C54]"
+                        : "text-muted-foreground hover:bg-muted"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            <div className="flex items-center gap-3 border-t border-slate-200/80 p-4">
+              <DentistAvatar name={user.name} className="h-10 w-10" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">{user.name}</p>
+                <p className="text-xs text-muted-foreground">Dentist</p>
+              </div>
+            </div>
+          </aside>
+        )}
+        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+      </div>
 
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md",
+          isDentist ? "lg:hidden" : "md:hidden"
+        )}
       >
         <div className="grid grid-cols-2">
           {navItems.map((item) => {

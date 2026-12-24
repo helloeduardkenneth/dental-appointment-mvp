@@ -4,15 +4,15 @@
 
 @layer base {
   :root {
-    --background: 40 33% 97%;
-    --foreground: 40 6% 10%;
+    --background: 90 11% 97%;
+    --foreground: 160 10% 12%;
     --card: 0 0% 100%;
     --card-foreground: 40 6% 10%;
     --surface-subtle: 38 25% 94%;
     --muted: 38 24% 92%;
     --muted-foreground: 38 7% 33%;
-    --primary: 175 72% 21%;
-    --primary-hover: 175 73% 16%;
+    --primary: 174 72% 21%;
+    --primary-hover: 174 73% 16%;
     --primary-foreground: 40 33% 98%;
     --secondary: 38 22% 91%;
     --secondary-foreground: 40 6% 14%;

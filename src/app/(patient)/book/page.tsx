@@ -22,6 +22,7 @@ import {
 } from "@/lib/clinic-time";
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
+import { DentistAvatar } from "@/components/clinic-art";
 import { SlotGrid } from "@/components/slot-grid";
 import { useToast } from "@/components/toast-provider";
 import { Alert } from "@/components/ui/alert";
@@ -48,9 +49,10 @@ function BookWizardContent() {
   const dateParam = searchParams.get("date") ?? clinicToday;
   const stepParam = Number(searchParams.get("step") ?? "1");
   const step = stepParam === 2 || stepParam === 3 ? stepParam : 1;
+  const [reviewOpen, setReviewOpen] = React.useState(false);
+  const visualStep = reviewOpen ? 4 : step;
 
   const [selectedSlot, setSelectedSlot] = React.useState<AvailabilitySlotDto | null>(null);
-  const [reviewOpen, setReviewOpen] = React.useState(false);
   const [notes, setNotes] = React.useState("");
   const [conflictMessage, setConflictMessage] = React.useState<string | null>(null);
   const [modalError, setModalError] = React.useState<string | null>(null);
@@ -156,29 +158,30 @@ function BookWizardContent() {
               Select your treatment, dentist, and preferred Manila time slot.
             </p>
           </div>
-          <ol className="flex items-center gap-2 text-xs font-medium" aria-label="Booking progress">
+          <ol className="flex max-w-full flex-wrap items-center gap-1.5 text-xs font-medium" aria-label="Booking progress">
             {[
               { n: 1, label: "Service" },
               { n: 2, label: "Dentist" },
               { n: 3, label: "Date & time" },
+              { n: 4, label: "Confirm" },
             ].map((item) => (
               <li key={item.n}>
                 <button
                   type="button"
-                  disabled={item.n > step}
+                  disabled={item.n > visualStep || item.n === 4}
                   onClick={() => {
                     if (item.n < step) updateParams({ step: String(item.n) });
                   }}
                   className={cn(
-                    "flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 py-1",
-                    step === item.n
+                    "flex min-h-[40px] items-center gap-1 rounded-full border px-2 py-1 sm:gap-1.5 sm:px-3",
+                    visualStep === item.n
                       ? "border-primary bg-primary text-primary-foreground"
-                      : step > item.n
+                      : visualStep > item.n
                       ? "border-transparent bg-accent text-accent-foreground"
                       : "border-border bg-card text-muted-foreground"
                   )}
                 >
-                  {step > item.n ? <Check className="h-3.5 w-3.5" /> : <span>{item.n}</span>}
+                  {visualStep > item.n ? <Check className="h-3.5 w-3.5" /> : <span>{item.n}</span>}
                   <span>{item.label}</span>
                 </button>
               </li>
@@ -342,7 +345,10 @@ function BookWizardContent() {
                                 : "border-border bg-card hover:border-primary/50 hover:shadow-paper-sm"
                             )}
                           >
-                            <p className="font-semibold text-foreground">{doc.displayName}</p>
+                            <div className="flex items-center gap-3">
+                              <DentistAvatar name={doc.displayName} />
+                              <p className="font-semibold text-foreground">{doc.displayName}</p>
+                            </div>
                             <p className="mt-1 text-xs text-muted-foreground">
                               {doc.specialty || "General Dentistry"}
                             </p>
