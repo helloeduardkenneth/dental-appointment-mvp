@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Clock, RefreshCw } from "lucide-react";
+import { ArrowRight, RefreshCw } from "lucide-react";
 import type { AvailabilityResponseDto, DentistDto, ServiceDto } from "@dental/contracts";
-import { ClinicHeroPhoto, DentistAvatar } from "@/components/clinic-art";
+import { ClinicHeroPhoto, DentistAvatar, DentistPortrait } from "@/components/clinic-art";
 import { formatClinicDateLong, formatLocalHHmmTo12h, getClinicTodayString, addDaysToClinicDate } from "@/lib/clinic-time";
 import { apiFetch } from "@/lib/api-client";
 import { CLINIC_NAME } from "@/lib/clinic";
@@ -43,6 +43,8 @@ export default function HomePage() {
     enabled: Boolean(firstDentist && firstService),
   });
 
+  const bookHref = (path: string) =>
+    me?.user?.role === "PATIENT" ? path : `/login?next=${encodeURIComponent(path)}`;
   const portalHref =
     me?.user?.role === "DENTIST" ? "/dentist" : me?.user ? "/book" : "/login?next=/book";
   const portalLabel =
@@ -104,41 +106,58 @@ export default function HomePage() {
           <aside className="space-y-4 lg:col-span-5">
             <ClinicHeroPhoto />
             <div className="rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
-            <h2 className="text-[22px] font-semibold tracking-[-0.015em]">
-              Next available visit
-            </h2>
-            {nextSlotQuery.data ? (
-              <p className="mt-3 text-sm text-foreground">
-                {formatClinicDateLong(nextSlotQuery.data.date)} ·{" "}
-                <span className="tabular-nums font-semibold">
-                  {formatLocalHHmmTo12h(nextSlotQuery.data.slot.localStart)}
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0F5C54] opacity-40" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#0F5C54]" />
                 </span>
-                <span className="mt-1 block text-muted-foreground">
-                  {nextSlotQuery.data.service.name} with {nextSlotQuery.data.dentist.displayName}
-                </span>
-              </p>
-            ) : (
-              <p className="mt-3 text-sm text-muted-foreground">
-                {nextSlotQuery.isLoading || servicesQuery.isLoading || dentistsQuery.isLoading
-                  ? "Checking open times…"
-                  : "No open slot in the next week."}
-              </p>
-            )}
+                <h2 className="text-sm font-medium text-muted-foreground">Next available visit</h2>
+              </div>
+              {nextSlotQuery.data ? (
+                <div className="mt-4">
+                  <p className="text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">
+                    {formatLocalHHmmTo12h(nextSlotQuery.data.slot.localStart)}
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {formatClinicDateLong(nextSlotQuery.data.date)}
+                  </p>
+                  <div className="mt-4 flex items-center gap-3">
+                    <DentistAvatar name={nextSlotQuery.data.dentist.displayName} className="h-10 w-10" />
+                    <p className="text-sm text-foreground">
+                      {nextSlotQuery.data.service.name}
+                      <span className="mt-0.5 block text-muted-foreground">
+                        {nextSlotQuery.data.dentist.displayName}
+                      </span>
+                    </p>
+                  </div>
+                  <Link
+                    href={bookHref(
+                      `/book?service=${nextSlotQuery.data.service.id}&dentist=${nextSlotQuery.data.dentist.id}&date=${nextSlotQuery.data.date}&step=3`
+                    )}
+                    className="mt-5 inline-flex items-center text-sm font-medium text-[#0F5C54]"
+                  >
+                    Book this slot
+                    <ArrowRight className="ml-1.5 h-4 w-4" />
+                  </Link>
+                </div>
+              ) : (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  {nextSlotQuery.isLoading || servicesQuery.isLoading || dentistsQuery.isLoading
+                    ? "Checking open times…"
+                    : "No open slot in the next week."}
+                </p>
+              )}
             </div>
             <div className="rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
-            <h2 className="text-[22px] font-semibold tracking-[-0.015em]">
-              Clinic availability
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Mon–Sat · <span className="tabular-nums">9:00 AM–6:00 PM</span>
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">Asia/Manila (UTC+8)</p>
-            <div className="mt-5 space-y-2 pt-1 text-sm text-foreground">
-              <p>Choose treatment</p>
-              <p>Pick your dentist</p>
-              <p>Lock in a 15-min slot</p>
-            </div>
-            <p className="mt-5 text-sm font-medium text-primary">Conflict-free scheduling</p>
+              <h2 className="text-sm font-medium text-muted-foreground">Clinic availability</h2>
+              <p className="mt-4 text-[28px] font-semibold leading-none tracking-[-0.03em] text-foreground">
+                Mon–Sat
+              </p>
+              <p className="mt-3 text-lg font-medium tabular-nums text-foreground">9:00 AM–6:00 PM</p>
+              <p className="mt-2 text-sm text-muted-foreground">Asia/Manila (UTC+8)</p>
+              <p className="mt-6 max-w-[32ch] text-sm leading-[1.6] text-muted-foreground">
+                Choose a treatment, pick your dentist, and lock a 15-minute slot.
+              </p>
             </div>
           </aside>
         </section>
@@ -193,45 +212,42 @@ export default function HomePage() {
                 Clinic schedule is being updated. Sign in or check back shortly.
               </p>
             ) : (
-              <ul className="grid gap-4 sm:grid-cols-2">
-                {servicesQuery.data.map((service) => (
-                  <li
-                    key={service.id}
-                    className="rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E7F3F1] text-[#0F5C54]">
-                        <Clock className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="text-[17px] font-semibold text-foreground">{service.name}</p>
-                        {service.description && (
-                          <p className="mt-1 text-sm leading-[1.6] text-muted-foreground">
-                            {service.description}
-                          </p>
-                        )}
-                        <p className="mt-2 text-sm text-muted-foreground">
-                          <span className="tabular-nums font-semibold text-foreground">{service.durationMin} min</span>
-                          {" · "}
-                          <span className="tabular-nums">{service.bufferMin} min</span> buffer
-                        </p>
-                      </div>
-                    </div>
-                    <div className="mt-4 flex justify-end">
-                      <Button asChild variant="outline" size="sm">
-                        <Link
-                          href={
-                            me?.user?.role === "PATIENT"
-                              ? `/book?service=${service.id}`
-                              : `/login?next=${encodeURIComponent(`/book?service=${service.id}`)}`
-                          }
-                        >
-                          Book
-                        </Link>
-                      </Button>
-                    </div>
-                  </li>
-                ))}
+              <ul className="grid gap-4 md:grid-cols-6">
+                {servicesQuery.data.map((service, index) => {
+                  const featured = index === 0;
+                  const span =
+                    featured
+                      ? "md:col-span-4"
+                      : index === 1
+                        ? "md:col-span-2"
+                        : "md:col-span-3";
+                  return (
+                    <li
+                      key={service.id}
+                      className={
+                        featured
+                          ? `group rounded-2xl bg-[#EEF4F2] p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)] md:p-8 ${span}`
+                          : `group rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)] ${span}`
+                      }
+                    >
+                      <p className="text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">
+                        {service.durationMin} min
+                      </p>
+                      <p className="mt-2 text-xs text-muted-foreground">+ {service.bufferMin} min buffer</p>
+                      <h3 className="mt-5 text-xl font-semibold tracking-[-0.02em] text-foreground">{service.name}</h3>
+                      {service.description && (
+                        <p className="mt-2 line-clamp-1 text-sm text-muted-foreground">{service.description}</p>
+                      )}
+                      <Link
+                        href={bookHref(`/book?service=${service.id}`)}
+                        className="mt-5 inline-flex items-center text-sm font-medium text-[#0F5C54] md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+                      >
+                        Book
+                        <ArrowRight className="ml-1.5 h-4 w-4" />
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
@@ -261,30 +277,26 @@ export default function HomePage() {
                 Clinic schedule is being updated. Sign in or check back shortly.
               </p>
             ) : (
-              <ul className="grid gap-4 sm:grid-cols-2">
+              <ul className="grid gap-6 sm:grid-cols-2">
                 {dentistsQuery.data.map((dentist) => (
                   <li
                     key={dentist.id}
-                    className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
+                    className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
                   >
-                    <DentistAvatar name={dentist.displayName} />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-foreground">{dentist.displayName}</p>
-                      <p className="text-sm text-muted-foreground">
+                    <DentistPortrait name={dentist.displayName} className="rounded-none" />
+                    <div className="p-6">
+                      <p className="text-xl font-semibold tracking-[-0.02em] text-foreground">{dentist.displayName}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
                         {dentist.specialty || "General Dentistry"}
                       </p>
-                    </div>
-                    <Button asChild variant="ghost" size="sm">
                       <Link
-                        href={
-                          me?.user?.role === "PATIENT"
-                            ? `/book?dentist=${dentist.id}&step=2`
-                            : `/login?next=${encodeURIComponent(`/book?dentist=${dentist.id}&step=2`)}`
-                        }
+                        href={bookHref(`/book?dentist=${dentist.id}&step=2`)}
+                        className="mt-4 inline-flex items-center text-sm font-medium text-[#0F5C54]"
                       >
-                        Book
+                        Book with {dentist.displayName}
+                        <ArrowRight className="ml-1.5 h-4 w-4" />
                       </Link>
-                    </Button>
+                    </div>
                   </li>
                 ))}
               </ul>

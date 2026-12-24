@@ -78,45 +78,31 @@ export default function BookingConfirmedPage() {
                 </p>
               )}
             </CardHeader>
-            <CardContent className="space-y-4">
-              <dl className="space-y-1 text-sm">
-                <div className="flex justify-between gap-4 px-4 py-3">
-                  <dt className="text-muted-foreground">Service</dt>
-                  <dd className="font-medium text-right">{query.data.serviceName}</dd>
-                </div>
-                <div className="flex justify-between gap-4 px-4 py-3">
-                  <dt className="text-muted-foreground">Dentist</dt>
-                  <dd className="flex items-center justify-end gap-2 font-medium text-right">
-                    <DentistAvatar name={query.data.dentistName} className="h-8 w-8" />
-                    {query.data.dentistName}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4 px-4 py-3">
-                  <dt className="text-muted-foreground">Date</dt>
-                  <dd className="font-medium text-right">
+            <CardContent className="space-y-5">
+              <div className="grid gap-5 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-start">
+                <div>
+                  <p className="text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">
+                    {formatClinicTime12h(query.data.startsAt)}
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">
                     {formatClinicDateLong(query.data.startsAt)}
-                  </dd>
+                  </p>
+                  <p className="mt-1 text-xs tabular-nums text-muted-foreground">
+                    {formatClinicTime12h(query.data.startsAt)} – {formatClinicTime12h(query.data.endsAt)}
+                  </p>
                 </div>
-                <div className="flex justify-between gap-4 px-4 py-3">
-                  <dt className="text-muted-foreground">Time</dt>
-                  <dd className="font-medium tabular-nums text-right">
-                    {formatClinicTime12h(query.data.startsAt)} –{" "}
-                    {formatClinicTime12h(query.data.endsAt)} (Asia/Manila)
-                  </dd>
+                <div>
+                  <p className="text-xl font-semibold tracking-[-0.02em] text-foreground">{query.data.serviceName}</p>
+                  <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                    <DentistAvatar name={query.data.dentistName} className="h-10 w-10" />
+                    {query.data.dentistName}
+                  </p>
+                  {query.data.notes && (
+                    <p className="mt-3 text-sm text-muted-foreground">Notes: {query.data.notes}</p>
+                  )}
                 </div>
-                <div className="flex items-center justify-between gap-4 px-4 py-3">
-                  <dt className="text-muted-foreground">Status</dt>
-                  <dd>
-                    <StatusBadge status={query.data.status} />
-                  </dd>
-                </div>
-                {query.data.notes && (
-                  <div className="flex justify-between gap-4 px-4 py-3">
-                    <dt className="text-muted-foreground">Notes</dt>
-                    <dd className="max-w-xs text-right">{query.data.notes}</dd>
-                  </div>
-                )}
-              </dl>
+                <StatusBadge status={query.data.status} />
+              </div>
 
               <p className="text-sm leading-[1.6] text-muted-foreground">
                 Need to adjust later? You can reschedule or cancel up to 12 hours before your visit from My Appointments.

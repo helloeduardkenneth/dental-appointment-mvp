@@ -193,9 +193,9 @@ function DentistDailyBoardContent() {
               ).toFixed(1),
             ],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
-              <p className="text-xs font-medium text-muted-foreground">{label}</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
+            <div key={String(label)} className="rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-6">
+              <p className="text-[32px] font-semibold leading-none tabular-nums text-foreground">{value}</p>
+              <p className="mt-3 text-xs font-medium text-muted-foreground">{label}</p>
             </div>
           ))}
         </div>

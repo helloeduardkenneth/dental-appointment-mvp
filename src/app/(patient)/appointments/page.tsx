@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus, Info, Loader2, RefreshCw } from "lucide-react";
+import { CalendarPlus, Loader2, RefreshCw } from "lucide-react";
 import type {
   AppointmentDto,
   AvailabilityResponseDto,
@@ -301,66 +301,56 @@ function PatientAppointmentsContent() {
 
               return (
                 <Card key={appt.id}>
-                  <CardContent className="space-y-3 p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
+                  <CardContent className="space-y-4 p-5 sm:p-6">
+                    <div className="grid gap-4 sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:items-start">
                       <div>
-                        <p className="text-lg font-bold tabular-nums text-foreground">
+                        <p className="text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">
                           {formatClinicTime12h(appt.startsAt)}
                         </p>
-                        <p className="text-sm text-muted-foreground">
-                          {formatClinicDateLong(appt.startsAt)} ·{" "}
-                          {formatClinicTime12h(appt.startsAt)} –{" "}
-                          {formatClinicTime12h(appt.endsAt)}
+                        <p className="mt-2 text-sm text-muted-foreground">
+                          {formatClinicDateLong(appt.startsAt)}
                         </p>
+                        <p className="mt-1 text-xs tabular-nums text-muted-foreground">
+                          {formatClinicTime12h(appt.startsAt)} – {formatClinicTime12h(appt.endsAt)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-lg font-semibold tracking-[-0.02em] text-foreground">{appt.serviceName}</p>
+                        <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                          <DentistAvatar name={appt.dentistName} className="h-8 w-8" />
+                          {appt.dentistName}
+                        </p>
+                        {appt.notes && (
+                          <p className="mt-2 text-xs text-muted-foreground">Notes: {appt.notes}</p>
+                        )}
+                        {appt.cancellationReason && (
+                          <p className="mt-2 text-xs text-muted-foreground">Reason: {appt.cancellationReason}</p>
+                        )}
                       </div>
                       <StatusBadge status={appt.status} />
                     </div>
 
-                    <div className="text-sm">
-                      <p className="font-semibold text-foreground">{appt.serviceName}</p>
-                      <p className="mt-1 flex items-center gap-2 text-muted-foreground">
-                        <DentistAvatar name={appt.dentistName} className="h-7 w-7" />
-                        {appt.dentistName}
-                      </p>
-                      {appt.notes && (
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Notes: {appt.notes}
-                        </p>
-                      )}
-                      {appt.cancellationReason && (
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Reason: {appt.cancellationReason}
-                        </p>
-                      )}
-                    </div>
-
                     {isActive && tab === "upcoming" && (
                       <>
-                        <div
-                          id={policyId}
-                          className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground"
-                        >
-                          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                          <div className="space-y-0.5">
-                            {cutoffPassed ? (
-                              <p>
-                                Changes closed: less than 12 hours before your appointment. Please call the clinic to make changes.
-                              </p>
-                            ) : (
-                              <p>
-                                Free to change until{" "}
-                                {formatClinicDateTimeShort(new Date(deadlineMs).toISOString())}.
-                              </p>
-                            )}
+                        <div id={policyId} className="space-y-1 text-xs text-muted-foreground">
+                          {cutoffPassed ? (
                             <p>
-                              {remainingReschedules > 0
-                                ? `Reschedules left: ${remainingReschedules} of ${MAX_RESCHEDULES}`
-                                : "You've used both reschedules for this appointment."}
+                              Changes closed: less than 12 hours before your appointment. Please call the clinic to make changes.
                             </p>
-                          </div>
+                          ) : (
+                            <p>
+                              Free to change until{" "}
+                              {formatClinicDateTimeShort(new Date(deadlineMs).toISOString())}.
+                            </p>
+                          )}
+                          <p>
+                            {remainingReschedules > 0
+                              ? `Reschedules left: ${remainingReschedules} of ${MAX_RESCHEDULES}`
+                              : "You've used both reschedules for this appointment."}
+                          </p>
                         </div>
 
-                        <div className="flex flex-wrap justify-end gap-2 pt-1">
+                        <div className="flex flex-wrap justify-end gap-2">
                           <Button
                             type="button"
                             variant="outline"

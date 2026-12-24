@@ -42,6 +42,47 @@ export function EmptyStateMark({
   );
 }
 
+export function DentistPortrait({
+  name,
+  className,
+}: {
+  name: string;
+  className?: string;
+}) {
+  const src = PORTRAITS[name];
+  const [failed, setFailed] = React.useState(false);
+  const initials = name
+    .replace(/^Dr\.\s*/, "")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+
+  if (!src || failed) {
+    return (
+      <span
+        className={cn(
+          "flex aspect-[4/5] w-full items-center justify-center rounded-2xl bg-[#E7F3F1] text-3xl font-semibold text-[#0F5C54]",
+          className
+        )}
+        aria-hidden="true"
+      >
+        {initials || "DR"}
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={name}
+      onError={() => setFailed(true)}
+      className={cn("aspect-[4/5] w-full rounded-2xl object-cover object-top", className)}
+    />
+  );
+}
+
 export function DentistAvatar({
   name,
   className,

@@ -193,7 +193,7 @@ function BookWizardContent() {
           <div className="space-y-4 lg:col-span-2">
             {/* Step 1: Service Picker */}
             {step === 1 && (
-              <Card>
+              <Card className="bg-transparent shadow-none">
                 <CardHeader>
                   <CardTitle>Choose a service</CardTitle>
                 </CardHeader>
@@ -248,10 +248,10 @@ function BookWizardContent() {
                               updateParams({ service: svc.id, step: "2" });
                             }}
                             className={cn(
-                              "rounded-2xl p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              "rounded-2xl bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54]",
                               selected
-                                ? "border border-primary bg-accent/60"
-                                : "bg-[#F3F5F4] hover:bg-accent/40"
+                                ? "bg-[#F0F7F6] ring-2 ring-[#0F5C54]"
+                                : "bg-white"
                             )}
                           >
                             <p className="font-semibold text-foreground">{svc.name}</p>
@@ -285,7 +285,7 @@ function BookWizardContent() {
 
             {/* Step 2: Dentist Picker (explicit dentistId required; no "Any available" in v1) */}
             {step === 2 && (
-              <Card>
+              <Card className="bg-transparent shadow-none">
                 <CardHeader>
                   <CardTitle>Choose your dentist</CardTitle>
                 </CardHeader>
@@ -339,14 +339,14 @@ function BookWizardContent() {
                               updateParams({ dentist: doc.id, step: "3" });
                             }}
                             className={cn(
-                              "rounded-2xl p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              "rounded-2xl bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54]",
                               selected
-                                ? "border border-primary bg-accent/60"
-                                : "bg-[#F3F5F4] hover:bg-accent/40"
+                                ? "bg-[#F0F7F6] ring-2 ring-[#0F5C54]"
+                                : "bg-white"
                             )}
                           >
                             <div className="flex items-center gap-3">
-                              <DentistAvatar name={doc.displayName} />
+                              <DentistAvatar name={doc.displayName} className="h-14 w-14 rounded-2xl" />
                               <p className="font-semibold text-foreground">{doc.displayName}</p>
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
