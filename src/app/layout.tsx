@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const fraunces = localFont({
+  src: [
+    { path: "../fonts/fraunces-400.ttf", weight: "400", style: "normal" },
+    { path: "../fonts/fraunces-500.ttf", weight: "500", style: "normal" },
+    { path: "../fonts/fraunces-600.ttf", weight: "600", style: "normal" },
+  ],
   variable: "--font-display",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const plusJakarta = localFont({
+  src: [
+    { path: "../fonts/plus-jakarta-400.ttf", weight: "400", style: "normal" },
+    { path: "../fonts/plus-jakarta-500.ttf", weight: "500", style: "normal" },
+    { path: "../fonts/plus-jakarta-600.ttf", weight: "600", style: "normal" },
+    { path: "../fonts/plus-jakarta-700.ttf", weight: "700", style: "normal" },
+  ],
   variable: "--font-sans",
   display: "swap",
 });
@@ -27,7 +34,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${plusJakarta.variable}`}>
-      <body>{<Providers>{children}</Providers>}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
