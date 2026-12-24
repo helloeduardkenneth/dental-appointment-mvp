@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCurrentUser } from "@/components/app-shell";
+import { CLINIC_NAME } from "@/lib/clinic";
 
 export default function HomePage() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function HomePage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background">
-      <p className="text-sm text-muted-foreground">Redirecting…</p>
+      <p className="text-sm text-muted-foreground">Opening {CLINIC_NAME}…</p>
     </main>
   );
 }

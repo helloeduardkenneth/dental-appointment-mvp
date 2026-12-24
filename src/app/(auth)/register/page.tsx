@@ -14,6 +14,7 @@ import {
 } from "@dental/contracts";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { useCurrentUser } from "@/components/app-shell";
+import { CLINIC_NAME } from "@/lib/clinic";
 import { useToast } from "@/components/toast-provider";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -82,14 +83,14 @@ export default function RegisterPage() {
     <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
       <div className="mb-6 flex items-center gap-2 text-lg font-semibold text-foreground">
         <Stethoscope className="h-6 w-6 text-primary" aria-hidden="true" />
-        <span>Smile Dental</span>
+        <span>{CLINIC_NAME}</span>
       </div>
 
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Create a patient account</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Book and manage your dental appointments online.
+            Create a patient account to book and manage appointments at {CLINIC_NAME}.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">

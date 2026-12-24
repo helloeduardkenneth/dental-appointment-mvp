@@ -4,8 +4,8 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Dental Appointment System — Holiday MVP",
-  description: "Conflict-safe dental clinic scheduling for patients and dentists.",
+  title: "Brightshine Dental",
+  description: "Book and manage dental appointments at Brightshine Dental.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

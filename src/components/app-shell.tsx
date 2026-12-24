@@ -18,6 +18,7 @@ import { apiFetch } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-provider";
+import { CLINIC_NAME } from "@/lib/clinic";
 
 export function useCurrentUser() {
   return useQuery({
@@ -96,7 +97,7 @@ export function AppShell({
             >
               <Stethoscope className="h-5 w-5 text-primary" aria-hidden="true" />
               <span>
-                Smile Dental{requiredRole === "DENTIST" ? " · Staff" : ""}
+                {CLINIC_NAME}{requiredRole === "DENTIST" ? " · Staff" : ""}
               </span>
             </Link>
 

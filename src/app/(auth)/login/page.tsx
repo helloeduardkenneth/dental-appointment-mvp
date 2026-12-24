@@ -15,6 +15,7 @@ import {
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import { getSafeNextPath } from "@/lib/safe-next";
 import { useCurrentUser } from "@/components/app-shell";
+import { CLINIC_NAME } from "@/lib/clinic";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,14 +82,14 @@ function LoginFormContent() {
     <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
       <div className="mb-6 flex items-center gap-2 text-lg font-semibold text-foreground">
         <Stethoscope className="h-6 w-6 text-primary" aria-hidden="true" />
-        <span>Smile Dental</span>
+        <span>{CLINIC_NAME}</span>
       </div>
 
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Log in to your account</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Patients and dentists sign in here. All clinic times are Asia/Manila (UTC+8).
+            Sign in to {CLINIC_NAME}. Patients and dentists use this page. All clinic times are Asia/Manila (UTC+8).
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
