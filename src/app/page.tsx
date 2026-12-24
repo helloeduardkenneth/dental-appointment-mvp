@@ -94,7 +94,7 @@ export default function HomePage() {
             <h1 className="max-w-[16ch] text-balance font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.025em] text-white">
               Thoughtful dental care, scheduled without the back-and-forth.
             </h1>
-            <p className="mt-5 max-w-[54ch] text-[15px] leading-[1.6] text-white/90 sm:text-base">
+            <p className="mt-5 max-w-[54ch] text-pretty text-[15px] leading-[1.6] text-white/90 sm:text-base">
               Book cleanings, checkups, and restorative care in 15-minute real-time slots,
               confirmed directly with your dentist.
             </p>
@@ -201,7 +201,7 @@ export default function HomePage() {
                   <item.icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-col items-start gap-1.5 md:flex-row md:flex-wrap md:items-center md:gap-2">
                     <h2 className="text-balance text-base font-semibold tracking-[-0.015em] text-slate-900 md:text-lg">
                       {item.title}
                     </h2>
