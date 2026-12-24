@@ -402,7 +402,7 @@ export default function HomePage() {
                     key={dentist.id}
                     className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
                   >
-                    <div className="aspect-[4/3] h-64 w-full overflow-hidden">
+                    <div className="aspect-[4/3] min-h-64 w-full overflow-hidden">
                       <DentistPortrait name={dentist.displayName} />
                     </div>
                     <div className="p-5 sm:p-6">
