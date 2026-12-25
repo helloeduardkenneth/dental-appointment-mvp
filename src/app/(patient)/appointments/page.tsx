@@ -24,6 +24,7 @@ import { AppShell } from "@/components/app-shell";
 import { DentistAvatar, EmptyStateMark } from "@/components/clinic-art";
 import { PatientPhotoHeader } from "@/components/patient-photo-header";
 import { SlotGrid } from "@/components/slot-grid";
+import { InvoiceStatusBadge } from "@/components/invoice-status-badge";
 import { StatusBadge } from "@/components/status-badge";
 import { useToast } from "@/components/toast-provider";
 import { Alert } from "@/components/ui/alert";
@@ -212,20 +213,20 @@ function PatientAppointmentsContent() {
   const displayed = tab === "upcoming" ? upcoming : past;
 
   return (
-    <AppShell requiredRole="PATIENT">
-      <div className="space-y-6">
-        <PatientPhotoHeader
-          title="My Appointments"
-          subtitle="Upcoming visits and past appointments in Asia/Manila clinic time."
-          action={
-            <Button asChild className="bg-white text-[#0B2E2A] hover:bg-white/90">
-              <Link href="/book">
-                <CalendarPlus className="mr-1.5 h-4 w-4" />
-                Book appointment
-              </Link>
-            </Button>
-          }
-        />
+    <AppShell requiredRole="PATIENT" fullBleed>
+      <PatientPhotoHeader
+        title="My Appointments"
+        subtitle="Upcoming visits and past appointments in Asia/Manila clinic time."
+        action={
+          <Button asChild className="bg-white text-[#0B2E2A] hover:bg-white/90">
+            <Link href="/book">
+              <CalendarPlus className="mr-1.5 h-4 w-4" />
+              Book appointment
+            </Link>
+          </Button>
+        }
+      />
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
 
         <div className="inline-flex rounded-lg bg-surface-subtle p-1" role="tablist" aria-label="Appointment filter">
           {[
@@ -239,7 +240,7 @@ function PatientAppointmentsContent() {
               aria-selected={tab === item.id}
               onClick={() => router.replace(`/appointments?tab=${item.id}`)}
               className={cn(
-                "rounded-md px-4 py-2 text-sm font-medium transition-colors",
+                "min-h-11 rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2",
                 tab === item.id
                   ? "bg-card text-foreground shadow-paper-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -256,7 +257,7 @@ function PatientAppointmentsContent() {
               <Card key={n}>
                 <CardContent className="space-y-2 p-5">
                   <Skeleton className="h-6 w-32" />
-                  <Skeleton className="h-4 w-64" />
+                  <Skeleton className="h-4 w-full max-w-64" />
                   <Skeleton className="h-4 w-48" />
                 </CardContent>
               </Card>
@@ -328,6 +329,20 @@ function PatientAppointmentsContent() {
                         {appt.cancellationReason && (
                           <p className="mt-2 text-xs text-muted-foreground">Reason: {appt.cancellationReason}</p>
                         )}
+                        {appt.invoice ? (
+                          <div className="mt-3 flex flex-wrap items-center gap-3">
+                            <InvoiceStatusBadge
+                              status={appt.invoice.status}
+                              paymentMethod={appt.invoice.paymentMethod}
+                            />
+                            <Link
+                              href={`/invoices/${appt.invoice.id}`}
+                              className="inline-flex min-h-11 items-center text-sm font-medium text-[#0F5C54] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
+                            >
+                              Invoice
+                            </Link>
+                          </div>
+                        ) : null}
                       </div>
                       <StatusBadge status={appt.status} />
                     </div>

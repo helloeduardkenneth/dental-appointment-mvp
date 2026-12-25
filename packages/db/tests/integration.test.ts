@@ -86,6 +86,7 @@ describe("PostgreSQL transactional integration suite", () => {
       await prisma.timeBlock.deleteMany({ where: { id: { in: createdTimeBlockIds } } });
     }
     if (createdAppointmentIds.length > 0) {
+      await prisma.invoice.deleteMany({ where: { appointmentId: { in: createdAppointmentIds } } });
       await prisma.appointment.deleteMany({ where: { id: { in: createdAppointmentIds } } });
     }
     if (patientAId || patientBId) {

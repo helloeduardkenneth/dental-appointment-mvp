@@ -63,7 +63,7 @@ export function DentistPortrait({
     return (
       <span
         className={cn(
-          "mx-auto flex h-64 aspect-[4/3] w-auto max-w-full items-center justify-center rounded-2xl bg-[#E7F3F1] text-3xl font-semibold text-[#0F5C54]",
+          "flex h-full w-full items-center justify-center bg-[#E7F3F1] text-3xl font-semibold text-[#0F5C54]",
           className
         )}
         aria-hidden="true"
@@ -78,7 +78,7 @@ export function DentistPortrait({
       src={src}
       alt={name}
       onError={() => setFailed(true)}
-      className={cn("mx-auto h-64 aspect-[4/3] w-auto max-w-full rounded-2xl object-cover object-top", className)}
+      className={cn("block h-full w-full object-cover object-top", className)}
     />
   );
 }

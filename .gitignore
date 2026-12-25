@@ -8,6 +8,10 @@ coverage/
 .env.*
 !.env.example
 *.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
+e2e/.auth/
 
 # DevOps: database backups contain patient data — never commit
 infra/backups/

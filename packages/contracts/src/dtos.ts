@@ -20,6 +20,20 @@ export const TimeBlockTypeSchema = z.enum([
 ]);
 export type TimeBlockType = z.infer<typeof TimeBlockTypeSchema>;
 
+export const InvoiceStatusSchema = z.enum(["UNPAID", "PAID", "VOID"]);
+export type InvoiceStatus = z.infer<typeof InvoiceStatusSchema>;
+
+export const PaymentMethodSchema = z.enum([
+  "CASH",
+  "CARD",
+  "GCASH",
+  "BANK_TRANSFER",
+]);
+export type PaymentMethod = z.infer<typeof PaymentMethodSchema>;
+
+export const CurrencySchema = z.literal("PHP");
+export type Currency = z.infer<typeof CurrencySchema>;
+
 export const UnavailableReasonSchema = z.enum([
   "BOOKED",
   "BUFFER",
@@ -72,6 +86,8 @@ export const ServiceDtoSchema = z.object({
   description: z.string().nullable(),
   durationMin: z.number().int().positive(),
   bufferMin: z.number().int().min(0),
+  priceCentavos: z.number().int().positive(),
+  currency: CurrencySchema,
 });
 export type ServiceDto = z.infer<typeof ServiceDtoSchema>;
 
@@ -113,6 +129,32 @@ export const AvailabilityResponseDtoSchema = z.object({
 });
 export type AvailabilityResponseDto = z.infer<typeof AvailabilityResponseDtoSchema>;
 
+export const InvoiceSummaryDtoSchema = z.object({
+  id: z.string().uuid(),
+  invoiceNumber: z.string(),
+  status: InvoiceStatusSchema,
+  amountCentavos: z.number().int().positive(),
+  currency: CurrencySchema,
+  paymentMethod: PaymentMethodSchema.nullable(),
+});
+export type InvoiceSummaryDto = z.infer<typeof InvoiceSummaryDtoSchema>;
+
+export const InvoiceDtoSchema = InvoiceSummaryDtoSchema.extend({
+  appointmentId: z.string().uuid(),
+  issuedAt: IsoDateTimeSchema,
+  paidAt: IsoDateTimeSchema.nullable(),
+  voidedAt: IsoDateTimeSchema.nullable(),
+  patientName: z.string(),
+  patientEmail: z.string().email(),
+  patientPhone: z.string().nullable(),
+  dentistName: z.string(),
+  serviceName: z.string(),
+  durationMin: z.number().int().positive(),
+  startsAt: IsoDateTimeSchema,
+  endsAt: IsoDateTimeSchema,
+});
+export type InvoiceDto = z.infer<typeof InvoiceDtoSchema>;
+
 export const AppointmentDtoSchema = z.object({
   id: z.string().uuid(),
   patientId: z.string().uuid(),
@@ -130,6 +172,9 @@ export const AppointmentDtoSchema = z.object({
   cancellationReason: z.string().nullable(),
   version: z.number().int().min(1),
   rescheduleCount: z.number().int().min(0),
+  quotedPriceCentavos: z.number().int().positive(),
+  currency: CurrencySchema,
+  invoice: InvoiceSummaryDtoSchema.nullable(),
   createdAt: IsoDateTimeSchema,
   updatedAt: IsoDateTimeSchema,
 });

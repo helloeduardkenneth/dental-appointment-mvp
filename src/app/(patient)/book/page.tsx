@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, Loader2, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, RefreshCw } from "lucide-react";
 import type {
   AppointmentDto,
   AvailabilityResponseDto,
@@ -20,9 +20,12 @@ import {
   getDayOfWeekForClinicDate,
   isBrowserDifferentFromClinicTz,
 } from "@/lib/clinic-time";
-import { cn } from "@/lib/utils";
+import { formatPhpCentavos } from "@/lib/money";
 import { AppShell } from "@/components/app-shell";
-import { DentistAvatar } from "@/components/clinic-art";
+import { InvoiceStatusBadge } from "@/components/invoice-status-badge";
+import { BookingStepper } from "@/components/booking-stepper";
+import { DentistOptionCard } from "@/components/dentist-option-card";
+import { ServiceOptionCard } from "@/components/service-option-card";
 import { PatientPhotoHeader } from "@/components/patient-photo-header";
 import { SlotGrid } from "@/components/slot-grid";
 import { useToast } from "@/components/toast-provider";
@@ -148,53 +151,27 @@ function BookWizardContent() {
     selectedDentist.workingHours.some((wh) => wh.dayOfWeek === selectedDayOfWeek);
 
   return (
-    <AppShell requiredRole="PATIENT">
-      <div className="space-y-6">
-        <PatientPhotoHeader
-          title="Book an appointment"
-          subtitle="Select your treatment, dentist, and preferred Manila time slot."
+    <AppShell requiredRole="PATIENT" fullBleed>
+      <PatientPhotoHeader
+        title="Book an appointment"
+        subtitle="Select your treatment, dentist, and preferred Manila time slot."
+      />
+      <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        <BookingStepper
+          currentStep={visualStep}
+          onSelectStep={(nextStep) => updateParams({ step: String(nextStep) })}
         />
-        <div className="flex justify-end">
-          <ol className="flex max-w-full flex-wrap items-center gap-1.5 text-xs font-medium" aria-label="Booking progress">
-            {[
-              { n: 1, label: "Service" },
-              { n: 2, label: "Dentist" },
-              { n: 3, label: "Date & time" },
-              { n: 4, label: "Confirm" },
-            ].map((item) => (
-              <li key={item.n}>
-                <button
-                  type="button"
-                  disabled={item.n > visualStep || item.n === 4}
-                  onClick={() => {
-                    if (item.n < step) updateParams({ step: String(item.n) });
-                  }}
-                  className={cn(
-                    "flex min-h-[40px] items-center gap-1 rounded-full px-2 py-1 sm:gap-1.5 sm:px-3",
-                    visualStep === item.n
-                      ? "border border-primary bg-primary text-primary-foreground"
-                      : visualStep > item.n
-                      ? "border-transparent bg-accent text-accent-foreground"
-                      : "bg-white text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)]"
-                  )}
-                >
-                  {visualStep > item.n ? <Check className="h-3.5 w-3.5" /> : <span>{item.n}</span>}
-                  <span>{item.label}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
 
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-2">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-3">
+          <div className="min-w-0 space-y-4 lg:col-span-2">
             {/* Step 1: Service Picker */}
             {step === 1 && (
               <Card className="bg-transparent shadow-none">
-                <CardHeader>
-                  <CardTitle>Choose a service</CardTitle>
+                <CardHeader className="px-0 sm:px-0">
+                  <CardTitle id="choose-service-heading">Choose a service</CardTitle>
+                  <p className="text-xs text-slate-600 sm:text-sm">Select one treatment to continue.</p>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 px-0 sm:px-0">
                   {servicesQuery.isLoading ? (
                     <div className="grid gap-3 sm:grid-cols-2">
                       {[1, 2, 3, 4].map((n) => (
@@ -225,42 +202,28 @@ function BookWizardContent() {
                   ) : (
                     <div
                       role="radiogroup"
-                      aria-label="Dental services"
+                      aria-labelledby="choose-service-heading"
                       className="grid gap-3 sm:grid-cols-2"
                     >
                       {servicesQuery.data.map((svc) => {
                         const selected = svc.id === serviceId;
                         return (
-                          <button
+                          <ServiceOptionCard
                             key={svc.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            onClick={() => {
+                            name={svc.name}
+                            durationMin={svc.durationMin}
+                            priceCentavos={svc.priceCentavos}
+                            description={svc.description}
+                            selected={selected}
+                            onSelect={() => {
                               setSelectedSlot(null);
                               updateParams({ service: svc.id });
                             }}
-                            onDoubleClick={() => {
+                            onConfirm={() => {
                               setSelectedSlot(null);
                               updateParams({ service: svc.id, step: "2" });
                             }}
-                            className={cn(
-                              "rounded-2xl bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54]",
-                              selected
-                                ? "bg-[#F0F7F6] ring-2 ring-[#0F5C54]"
-                                : "bg-white"
-                            )}
-                          >
-                            <p className="font-semibold text-foreground">{svc.name}</p>
-                            <p className="mt-1 text-xs font-medium text-primary">
-                              {svc.durationMin} min
-                            </p>
-                            {svc.description && (
-                              <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">
-                                {svc.description}
-                              </p>
-                            )}
-                          </button>
+                          />
                         );
                       })}
                     </div>
@@ -283,10 +246,11 @@ function BookWizardContent() {
             {/* Step 2: Dentist Picker (explicit dentistId required; no "Any available" in v1) */}
             {step === 2 && (
               <Card className="bg-transparent shadow-none">
-                <CardHeader>
-                  <CardTitle>Choose your dentist</CardTitle>
+                <CardHeader className="px-0 sm:px-0">
+                  <CardTitle id="choose-dentist-heading">Choose your dentist</CardTitle>
+                  <p className="text-xs text-slate-600 sm:text-sm">Select one dentist to continue.</p>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 px-0 sm:px-0">
                   {dentistsQuery.isLoading ? (
                     <div className="grid gap-3 sm:grid-cols-2">
                       {[1, 2].map((n) => (
@@ -316,43 +280,27 @@ function BookWizardContent() {
                   ) : (
                     <div
                       role="radiogroup"
-                      aria-label="Dentists"
+                      aria-labelledby="choose-dentist-heading"
                       className="grid gap-3 sm:grid-cols-2"
                     >
                       {dentistsQuery.data.map((doc) => {
                         const selected = doc.id === dentistId;
                         return (
-                          <button
+                          <DentistOptionCard
                             key={doc.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            onClick={() => {
+                            name={doc.displayName}
+                            specialty={doc.specialty || "General Dentistry"}
+                            hours="Mon–Sat · 9:00 AM – 6:00 PM"
+                            selected={selected}
+                            onSelect={() => {
                               setSelectedSlot(null);
                               updateParams({ dentist: doc.id });
                             }}
-                            onDoubleClick={() => {
+                            onConfirm={() => {
                               setSelectedSlot(null);
                               updateParams({ dentist: doc.id, step: "3" });
                             }}
-                            className={cn(
-                              "rounded-2xl bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54]",
-                              selected
-                                ? "bg-[#F0F7F6] ring-2 ring-[#0F5C54]"
-                                : "bg-white"
-                            )}
-                          >
-                            <div className="flex items-center gap-3">
-                              <DentistAvatar name={doc.displayName} className="h-14 w-14 rounded-2xl" />
-                              <p className="font-semibold text-foreground">{doc.displayName}</p>
-                            </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {doc.specialty || "General Dentistry"}
-                            </p>
-                            <p className="mt-2 text-xs text-muted-foreground">
-                              Mon–Sat · 9:00 AM – 6:00 PM
-                            </p>
-                          </button>
+                          />
                         );
                       })}
                     </div>
@@ -506,9 +454,16 @@ function BookWizardContent() {
         <div className="space-y-4">
           {modalError && <Alert variant="destructive">{modalError}</Alert>}
 
-          <div className="rounded-lg border bg-muted/40 p-4 text-sm space-y-1.5">
-            <p className="font-semibold text-foreground">{selectedService?.name}</p>
-            <p className="text-muted-foreground">
+          <div className="space-y-2 rounded-xl bg-[#F7F9F8] p-4 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <p className="font-semibold text-foreground">{selectedService?.name}</p>
+              {selectedService ? (
+                <p className="font-semibold tabular-nums text-foreground">
+                  {formatPhpCentavos(selectedService.priceCentavos)}
+                </p>
+              ) : null}
+            </div>
+            <p className="text-slate-600">
               {selectedDentist?.displayName} · {selectedService?.durationMin} min
             </p>
             <p className="font-medium tabular-nums text-foreground">
@@ -518,6 +473,7 @@ function BookWizardContent() {
                 : ""}{" "}
               (Asia/Manila)
             </p>
+            <InvoiceStatusBadge status="UNPAID" payAtClinic />
           </div>
 
           <Alert variant="info">

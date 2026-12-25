@@ -1,20 +1,19 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarCheck,
   CalendarClock,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   Loader2,
   Plus,
   RefreshCw,
 } from "lucide-react";
-import type { AppointmentDto, TimeBlockDto } from "@dental/contracts";
+import type { AppointmentDto, PaymentMethod, TimeBlockDto } from "@dental/contracts";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
 import {
   addDaysToClinicDate,
@@ -25,7 +24,8 @@ import {
 } from "@/lib/clinic-time";
 import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
-import { ClinicDateField } from "@/components/clinic-date-field";
+import { StaffDateBar } from "@/components/staff-date-bar";
+import { InvoiceStatusBadge } from "@/components/invoice-status-badge";
 import { StatusBadge, TimeBlockBadge } from "@/components/status-badge";
 import { TimeBlockFormDialog } from "@/components/time-block-form-dialog";
 import { useToast } from "@/components/toast-provider";
@@ -100,6 +100,8 @@ function DentistDailyBoardContent() {
   const [blockEndTime, setBlockEndTime] = React.useState("13:00");
   const [cancelTarget, setCancelTarget] = React.useState<AppointmentDto | null>(null);
   const [cancelReason, setCancelReason] = React.useState("");
+  const [payTarget, setPayTarget] = React.useState<AppointmentDto | null>(null);
+  const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod>("CASH");
 
   const setDate = (nextDate: string) => {
     router.replace(`/dentist?date=${encodeURIComponent(nextDate)}`);
@@ -129,6 +131,26 @@ function DentistDailyBoardContent() {
       apiFetch<AppointmentDto[]>(
         `/api/v1/appointments?from=${encodeURIComponent(weekFrom)}&to=${encodeURIComponent(weekTo)}`
       ),
+  });
+
+  const markPaidMutation = useMutation({
+    mutationFn: (payload: { invoiceId: string; paymentMethod: PaymentMethod }) =>
+      apiFetch(`/api/v1/invoices/${encodeURIComponent(payload.invoiceId)}/mark-paid`, {
+        method: "PATCH",
+        body: JSON.stringify({ paymentMethod: payload.paymentMethod }),
+      }),
+    onSuccess: () => {
+      setPayTarget(null);
+      queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      toast("Invoice marked paid.", "success");
+    },
+    onError: (err) => {
+      if (err instanceof ApiClientError) {
+        toast(err.message, "error");
+        return;
+      }
+      toast("Could not mark this invoice paid.", "error");
+    },
   });
 
   const statusMutation = useMutation({
@@ -195,32 +217,30 @@ function DentistDailyBoardContent() {
   return (
     <AppShell requiredRole="DENTIST">
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] sm:text-[34px]">
-              Daily Board
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
-              {formatClinicDateLong(date)}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="hidden rounded-full bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:inline-flex">
-              Asia/Manila
-            </span>
-            <Button
-              type="button"
-              onClick={() => {
-                setBlockStartTime("12:00");
-                setBlockEndTime("13:00");
-                setBlockModalOpen(true);
-              }}
-            >
-              <Plus className="mr-1.5 h-4 w-4" />
-              Block time
-            </Button>
-          </div>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-foreground">
+            Daily Board
+          </h1>
+          <button
+            type="button"
+            className="inline-flex h-11 shrink-0 items-center rounded-full bg-[#0F5C54] px-4 text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
+            onClick={() => {
+              setBlockStartTime("12:00");
+              setBlockEndTime("13:00");
+              setBlockModalOpen(true);
+            }}
+          >
+            <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+            Block time
+          </button>
         </div>
+
+        <StaffDateBar
+          date={date}
+          today={clinicToday}
+          onChange={setDate}
+          label="Choose board date"
+        />
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {[
@@ -278,47 +298,15 @@ function DentistDailyBoardContent() {
           ))}
         </div>
 
-        {/* Date Switcher */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-label="Previous day"
-            onClick={() => setDate(addDaysToClinicDate(date, -1))}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className={date === clinicToday ? "border-[#0F5C54]/30 bg-[#E7F3F1] text-[#0F5C54]" : undefined}
-            size="sm"
-            onClick={() => setDate(clinicToday)}
-          >
-            Today
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-label="Next day"
-            onClick={() => setDate(addDaysToClinicDate(date, 1))}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <ClinicDateField label="Choose board date" value={date} onChange={setDate} />
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]">
-        <div className="rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-5">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]">
+        <div className="min-w-0 rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-5">
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4].map((n) => (
               <Card key={n}>
                 <CardContent className="space-y-2 p-5">
                   <Skeleton className="h-5 w-32" />
-                  <Skeleton className="h-4 w-64" />
+                  <Skeleton className="h-4 w-full max-w-64" />
                 </CardContent>
               </Card>
             ))}
@@ -366,7 +354,7 @@ function DentistDailyBoardContent() {
                       {hourRows.length === 0 ? (
                         <button
                           type="button"
-                          className="flex min-h-[52px] w-full items-center rounded-xl bg-[#F3F5F4] px-3 text-left text-sm text-muted-foreground hover:bg-[#EAF4F2]"
+                          className="flex min-h-[52px] w-full items-center rounded-xl bg-[#F3F5F4] px-3 text-left text-sm text-muted-foreground hover:bg-[#EAF4F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
                           onClick={() => {
                             const start = `${String(hour).padStart(2, "0")}:00`;
                             const endHour = hour + 1;
@@ -416,6 +404,9 @@ function DentistDailyBoardContent() {
               return (
                 <Card
                   key={`appt-${appt.id}`}
+                  data-appointment-card=""
+                  data-appointment-id={appt.id}
+                  data-layout-card=""
                   className={cn(
                     "border-l-4 bg-[#F3F5F4] shadow-none",
                     appt.status === "PENDING" && "border-l-[#C4A15A]",
@@ -453,6 +444,20 @@ function DentistDailyBoardContent() {
                           Cancellation reason: {appt.cancellationReason}
                         </p>
                       )}
+                      {appt.invoice ? (
+                        <div className="mt-2 flex flex-wrap items-center gap-3">
+                          <InvoiceStatusBadge
+                            status={appt.invoice.status}
+                            paymentMethod={appt.invoice.paymentMethod}
+                          />
+                          <Link
+                            href={`/invoices/${appt.invoice.id}`}
+                            className="inline-flex min-h-11 items-center text-sm font-medium text-[#0F5C54] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
+                          >
+                            Invoice
+                          </Link>
+                        </div>
+                      ) : null}
                     </div>
 
                     {appt.status === "PENDING" && (
@@ -530,6 +535,20 @@ function DentistDailyBoardContent() {
                           >
                             Cancel
                           </Button>
+                          {appt.invoice?.status === "UNPAID" ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={markPaidMutation.isPending}
+                              onClick={() => {
+                                setPayTarget(appt);
+                                setPaymentMethod("CASH");
+                              }}
+                            >
+                              Mark as Paid
+                            </Button>
+                          ) : null}
                         </div>
                         {!noShowAllowed && (
                           <p className="text-xs text-muted-foreground">
@@ -538,6 +557,23 @@ function DentistDailyBoardContent() {
                         )}
                       </div>
                     )}
+
+                    {appt.status === "COMPLETED" && appt.invoice?.status === "UNPAID" ? (
+                      <div className="pt-1">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={markPaidMutation.isPending}
+                          onClick={() => {
+                            setPayTarget(appt);
+                            setPaymentMethod("CASH");
+                          }}
+                        >
+                          Mark as Paid
+                        </Button>
+                      </div>
+                    ) : null}
                   </CardContent>
                 </Card>
                           );
@@ -551,7 +587,7 @@ function DentistDailyBoardContent() {
           </div>
         )}
         </div>
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <Card>
             <CardContent className="space-y-3 p-5 pt-5 sm:pt-5">
               <h2 className="text-sm font-semibold">Chair utilization</h2>
@@ -704,6 +740,76 @@ function DentistDailyBoardContent() {
             </div>
           </div>
         )}
+      </Dialog>
+
+      <Dialog
+        open={Boolean(payTarget)}
+        onClose={() => !markPaidMutation.isPending && setPayTarget(null)}
+        title="Mark invoice as paid"
+        description="Record the pay-at-clinic method used for this visit."
+      >
+        {payTarget?.invoice ? (
+          <div className="space-y-4">
+            <p className="text-sm text-slate-600">
+              {payTarget.patientName} · {payTarget.invoice.invoiceNumber}
+            </p>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium text-foreground">Payment method</legend>
+              {(
+                [
+                  ["CASH", "Cash"],
+                  ["CARD", "Card"],
+                  ["GCASH", "GCash"],
+                  ["BANK_TRANSFER", "Bank Transfer"],
+                ] as const
+              ).map(([value, label]) => (
+                <label
+                  key={value}
+                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-[#F7F9F8] px-3 py-2 text-sm text-slate-900"
+                >
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    value={value}
+                    checked={paymentMethod === value}
+                    onChange={() => setPaymentMethod(value)}
+                    className="h-4 w-4 accent-[#0F5C54]"
+                  />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={markPaidMutation.isPending}
+                onClick={() => setPayTarget(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                disabled={markPaidMutation.isPending}
+                onClick={() =>
+                  markPaidMutation.mutate({
+                    invoiceId: payTarget.invoice!.id,
+                    paymentMethod,
+                  })
+                }
+              >
+                {markPaidMutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving…
+                  </>
+                ) : (
+                  "Confirm payment"
+                )}
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </Dialog>
     </AppShell>
   );

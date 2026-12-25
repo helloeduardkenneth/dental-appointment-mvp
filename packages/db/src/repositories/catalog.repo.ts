@@ -13,6 +13,8 @@ export async function listActiveServices(): Promise<ServiceDto[]> {
       description: true,
       durationMin: true,
       bufferMin: true,
+      priceCentavos: true,
+      currency: true,
     },
   });
 
@@ -34,6 +36,8 @@ export async function findActiveServiceById(
       description: true,
       durationMin: true,
       bufferMin: true,
+      priceCentavos: true,
+      currency: true,
     },
   });
 

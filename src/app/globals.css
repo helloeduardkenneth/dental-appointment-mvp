@@ -37,6 +37,7 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -55,6 +56,15 @@
     text-decoration-thickness: 1px;
   }
 
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #0f5c54;
+    outline-offset: 2px;
+  }
+
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -69,6 +79,44 @@
   }
   ::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--muted-foreground));
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 16mm;
+  }
+
+  html,
+  body,
+  body > *,
+  [data-app-shell],
+  #main {
+    background: #ffffff !important;
+  }
+
+  html,
+  body,
+  [data-invoice-receipt],
+  [data-invoice-receipt] * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  [data-app-shell] > header,
+  header[data-print-hide],
+  nav,
+  aside,
+  [data-print-hide],
+  a[href="#main"] {
+    display: none !important;
+  }
+
+  #main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 }
 

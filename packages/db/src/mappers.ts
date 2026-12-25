@@ -1,6 +1,8 @@
 import type {
   AppointmentDto,
   DentistDto,
+  InvoiceDto,
+  InvoiceSummaryDto,
   ServiceDto,
   TimeBlockDto,
   UserDto,
@@ -9,6 +11,7 @@ import type {
 import type {
   Appointment,
   DentistProfile,
+  Invoice,
   Service,
   TimeBlock,
   User,
@@ -34,7 +37,17 @@ export function toUserDto(user: UserWithDentistProfile): UserDto {
 }
 
 export function toServiceDto(
-  service: Pick<Service, "id" | "code" | "name" | "description" | "durationMin" | "bufferMin">
+  service: Pick<
+    Service,
+    | "id"
+    | "code"
+    | "name"
+    | "description"
+    | "durationMin"
+    | "bufferMin"
+    | "priceCentavos"
+    | "currency"
+  >
 ): ServiceDto {
   return {
     id: service.id,
@@ -43,6 +56,8 @@ export function toServiceDto(
     description: service.description,
     durationMin: service.durationMin,
     bufferMin: service.bufferMin,
+    priceCentavos: service.priceCentavos,
+    currency: "PHP",
   };
 }
 
@@ -70,10 +85,27 @@ export function toDentistDto(dentist: DentistWithRelations): DentistDto {
   };
 }
 
+export type InvoiceSummaryRecord = Pick<
+  Invoice,
+  "id" | "invoiceNumber" | "status" | "amountCentavos" | "currency" | "paymentMethod"
+>;
+
+export function toInvoiceSummaryDto(invoice: InvoiceSummaryRecord): InvoiceSummaryDto {
+  return {
+    id: invoice.id,
+    invoiceNumber: invoice.invoiceNumber,
+    status: invoice.status,
+    amountCentavos: invoice.amountCentavos,
+    currency: "PHP",
+    paymentMethod: invoice.paymentMethod,
+  };
+}
+
 export type AppointmentWithRelations = Appointment & {
   patient: Pick<User, "fullName">;
   dentist: { user: Pick<User, "fullName"> };
   service: Pick<Service, "name">;
+  invoice: InvoiceSummaryRecord | null;
 };
 
 export function toAppointmentDto(appt: AppointmentWithRelations): AppointmentDto {
@@ -94,8 +126,39 @@ export function toAppointmentDto(appt: AppointmentWithRelations): AppointmentDto
     cancellationReason: appt.cancellationReason,
     version: appt.version,
     rescheduleCount: appt.rescheduleCount,
+    quotedPriceCentavos: appt.quotedPriceCentavos,
+    currency: "PHP",
+    invoice: appt.invoice ? toInvoiceSummaryDto(appt.invoice) : null,
     createdAt: appt.createdAt.toISOString(),
     updatedAt: appt.updatedAt.toISOString(),
+  };
+}
+
+export type InvoiceWithAppointment = Invoice & {
+  appointment: {
+    startsAt: Date;
+    endsAt: Date;
+    patient: Pick<User, "fullName" | "email" | "phone">;
+    dentist: { user: Pick<User, "fullName"> };
+    service: Pick<Service, "name" | "durationMin">;
+  };
+};
+
+export function toInvoiceDto(invoice: InvoiceWithAppointment): InvoiceDto {
+  return {
+    ...toInvoiceSummaryDto(invoice),
+    appointmentId: invoice.appointmentId,
+    issuedAt: invoice.issuedAt.toISOString(),
+    paidAt: invoice.paidAt?.toISOString() ?? null,
+    voidedAt: invoice.voidedAt?.toISOString() ?? null,
+    patientName: invoice.appointment.patient.fullName,
+    patientEmail: invoice.appointment.patient.email,
+    patientPhone: invoice.appointment.patient.phone,
+    dentistName: invoice.appointment.dentist.user.fullName,
+    serviceName: invoice.appointment.service.name,
+    durationMin: invoice.appointment.service.durationMin,
+    startsAt: invoice.appointment.startsAt.toISOString(),
+    endsAt: invoice.appointment.endsAt.toISOString(),
   };
 }
 

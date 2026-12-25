@@ -110,10 +110,11 @@ function LoginFormContent() {
                 required
                 disabled={loginMutation.isPending}
                 aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "login-email-error" : undefined}
                 {...register("email")}
               />
               {errors.email && (
-                <p className="text-xs text-destructive">{errors.email.message}</p>
+                <p id="login-email-error" className="text-xs text-destructive">{errors.email.message}</p>
               )}
             </div>
 
@@ -127,7 +128,8 @@ function LoginFormContent() {
                   required
                   disabled={loginMutation.isPending}
                   aria-invalid={Boolean(errors.password)}
-                  className="pr-10"
+                  aria-describedby={errors.password ? "login-password-error" : undefined}
+                  className="pr-12"
                   {...register("password")}
                 />
                 <button
@@ -135,17 +137,17 @@ function LoginFormContent() {
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+                  className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
                 >
                   {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
                   ) : (
-                    <Eye className="h-4 w-4" />
+                    <Eye className="h-4 w-4" aria-hidden="true" />
                   )}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-xs text-destructive">{errors.password.message}</p>
+                <p id="login-password-error" className="text-xs text-destructive">{errors.password.message}</p>
               )}
             </div>
 
@@ -168,7 +170,7 @@ function LoginFormContent() {
 
           <p className="text-center text-sm text-muted-foreground">
             New patient?{" "}
-            <Link href="/register" className="font-medium text-primary hover:underline">
+            <Link href="/register" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2">
               Create an account
             </Link>
           </p>
@@ -181,8 +183,8 @@ export default function LoginPage() {
   return (
     <React.Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-background">
-          <p className="text-sm text-muted-foreground">Loading…</p>
+        <main id="main" className="flex min-h-screen items-center justify-center bg-[#F3F5F4]">
+          <p className="text-sm text-muted-foreground">Loading sign in…</p>
         </main>
       }
     >

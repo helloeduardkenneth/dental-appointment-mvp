@@ -39,6 +39,29 @@ export async function findUserCredentialsByEmail(
   };
 }
 
+export const DEMO_PATIENT_EMAIL = "demo.patient@brightshine-dental.example";
+
+export async function ensureDemoPatientUser(): Promise<void> {
+  await prisma.user.upsert({
+    where: { email: DEMO_PATIENT_EMAIL },
+    update: {
+      fullName: "Clara Mendoza",
+      phone: "+63 917 555 0142",
+      role: "PATIENT",
+      isActive: true,
+    },
+    create: {
+      email: DEMO_PATIENT_EMAIL,
+      passwordHash: "disabled",
+      role: "PATIENT",
+      fullName: "Clara Mendoza",
+      phone: "+63 917 555 0142",
+      timezone: "Asia/Manila",
+      isActive: true,
+    },
+  });
+}
+
 export async function createPatientUser(input: {
   name: string;
   email: string;

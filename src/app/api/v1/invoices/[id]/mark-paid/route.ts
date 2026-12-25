@@ -1,0 +1,64 @@
+import { z } from "zod";
+import { MarkInvoicePaidRequestSchema } from "@dental/contracts";
+import { markInvoicePaidTransactional } from "@dental/db";
+import { assertSameOrigin, requireRole } from "@/lib/auth";
+import {
+  errorResponse,
+  handleRouteError,
+  okResponse,
+  parseJsonBody,
+  zodErrorResponse,
+} from "@/lib/http";
+
+export const runtime = "nodejs";
+
+const UuidSchema = z.string().uuid();
+
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const csrfError = assertSameOrigin(request);
+    if (csrfError) return csrfError;
+
+    const auth = await requireRole("DENTIST");
+    if (!auth.ok) return auth.response;
+
+    if (!auth.user.dentistProfileId) {
+      return errorResponse("FORBIDDEN", "Dentist profile is missing.", {
+        status: 403,
+      });
+    }
+
+    const { id } = await context.params;
+    if (!UuidSchema.safeParse(id).success) {
+      return errorResponse("NOT_FOUND", "Invoice not found.", { status: 404 });
+    }
+
+    const parsedBody = await parseJsonBody(request);
+    if (!parsedBody.ok) return parsedBody.response;
+
+    const parsed = MarkInvoicePaidRequestSchema.safeParse(parsedBody.body);
+    if (!parsed.success) {
+      return zodErrorResponse(parsed.error);
+    }
+
+    const result = await markInvoicePaidTransactional({
+      invoiceId: id,
+      dentistProfileId: auth.user.dentistProfileId,
+      paymentMethod: parsed.data.paymentMethod,
+      nowUtc: new Date(),
+    });
+
+    if (!result.ok) {
+      return errorResponse(result.code, result.message, {
+        details: result.details,
+      });
+    }
+
+    return okResponse(result.data, 200);
+  } catch (err) {
+    return handleRouteError(err);
+  }
+}

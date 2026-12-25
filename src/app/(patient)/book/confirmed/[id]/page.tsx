@@ -4,13 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2 } from "lucide-react";
 import type { AppointmentDto } from "@dental/contracts";
 import { apiFetch } from "@/lib/api-client";
-import { formatClinicDateLong, formatClinicTime12h } from "@/lib/clinic-time";
-import { DentistAvatar } from "@/components/clinic-art";
 import { AppShell } from "@/components/app-shell";
-import { StatusBadge } from "@/components/status-badge";
+import { BookingConfirmationCard } from "@/components/booking-confirmation-card";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -56,68 +53,17 @@ export default function BookingConfirmedPage() {
             </Button>
           </Alert>
         ) : (
-          <Card>
-            <CardHeader className="space-y-2">
-              <div className="flex items-center gap-3 text-primary">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent">
-                  <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <h1
-                  ref={headingRef}
-                  tabIndex={-1}
-                  className="font-display text-[28px] font-medium tracking-[-0.02em] text-foreground outline-none sm:text-[34px]"
-                >
-                  {query.data.status === "PENDING"
-                    ? "Appointment requested"
-                    : "Your appointment"}
-                </h1>
-              </div>
-              {query.data.status === "PENDING" && (
-                <p className="text-sm text-muted-foreground">
-                  Pending clinic confirmation. You can track its status or make changes anytime in My Appointments.
-                </p>
-              )}
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <div className="grid gap-5 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-start">
-                <div>
-                  <p className="text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">
-                    {formatClinicTime12h(query.data.startsAt)}
-                  </p>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {formatClinicDateLong(query.data.startsAt)}
-                  </p>
-                  <p className="mt-1 text-xs tabular-nums text-muted-foreground">
-                    {formatClinicTime12h(query.data.startsAt)} – {formatClinicTime12h(query.data.endsAt)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xl font-semibold tracking-[-0.02em] text-foreground">{query.data.serviceName}</p>
-                  <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-                    <DentistAvatar name={query.data.dentistName} className="h-10 w-10" />
-                    {query.data.dentistName}
-                  </p>
-                  {query.data.notes && (
-                    <p className="mt-3 text-sm text-muted-foreground">Notes: {query.data.notes}</p>
-                  )}
-                </div>
-                <StatusBadge status={query.data.status} />
-              </div>
-
-              <p className="text-sm leading-[1.6] text-muted-foreground">
-                Need to adjust later? You can reschedule or cancel up to 12 hours before your visit from My Appointments.
-              </p>
-
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Button asChild>
-                  <Link href="/appointments">View My Appointments</Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href="/book">Book another visit</Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <BookingConfirmationCard
+            status={query.data.status}
+            startsAt={query.data.startsAt}
+            endsAt={query.data.endsAt}
+            serviceName={query.data.serviceName}
+            dentistName={query.data.dentistName}
+            notes={query.data.notes}
+            quotedPriceCentavos={query.data.quotedPriceCentavos}
+            invoice={query.data.invoice}
+            headingRef={headingRef}
+          />
         )}
       </div>
     </AppShell>

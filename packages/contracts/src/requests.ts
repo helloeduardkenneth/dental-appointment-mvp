@@ -3,6 +3,7 @@ import {
   AppointmentStatusSchema,
   ClinicDateSchema,
   IsoDateTimeSchema,
+  PaymentMethodSchema,
   TimeBlockTypeSchema,
 } from "./dtos.js";
 
@@ -61,6 +62,11 @@ export const UpdateAppointmentStatusRequestSchema = z.object({
   version: z.number().int().min(1).optional(),
 });
 export type UpdateAppointmentStatusRequest = z.infer<typeof UpdateAppointmentStatusRequestSchema>;
+
+export const MarkInvoicePaidRequestSchema = z.object({
+  paymentMethod: PaymentMethodSchema,
+});
+export type MarkInvoicePaidRequest = z.infer<typeof MarkInvoicePaidRequestSchema>;
 
 export const ListAppointmentsQuerySchema = z.object({
   date: ClinicDateSchema.optional(),
