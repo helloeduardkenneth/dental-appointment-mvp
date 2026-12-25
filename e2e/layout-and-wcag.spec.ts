@@ -234,30 +234,82 @@ test.describe("patient routes invoices", () => {
     test(`/invoices receipt stays printable and accessible at ${viewport.name}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto(invoiceHref);
-      await expect(page.getByRole("heading", { name: /INV-2026-/ })).toBeVisible();
-      await expect(page.locator("#main").getByText("Brightshine Dental")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "INVOICE" })).toBeVisible();
+      await expect(page.getByText(/INV-2026-/)).toBeVisible();
+      await expect(page.locator("#main").getByText("Brightshine Dental", { exact: true })).toBeVisible();
+      await expect(page.getByText("Makati City, Metro Manila · Asia/Manila")).toBeVisible();
+      await expect(page.getByText("BILL TO")).toBeVisible();
+      await expect(page.getByText("VISIT DETAILS")).toBeVisible();
+      await expect(page.getByRole("table")).toBeVisible();
+      await expect(page.getByRole("columnheader", { name: "Description" })).toBeVisible();
+      await expect(page.getByRole("columnheader", { name: "Duration" })).toBeVisible();
+      await expect(page.getByRole("columnheader", { name: "Qty" })).toBeVisible();
+      await expect(page.getByRole("columnheader", { name: "Unit Price" })).toBeVisible();
+      await expect(page.getByRole("columnheader", { name: "Amount" })).toBeVisible();
       await expect(page.getByText("Dental Checkup")).toBeVisible();
-      await expect(page.getByText("₱800").first()).toBeVisible();
+      await expect(page.getByText("₱800.00").first()).toBeVisible();
+      await expect(page.getByText("Subtotal")).toBeVisible();
+      await expect(page.getByText("Tax / Fees")).toBeVisible();
+      await expect(page.getByText("₱0.00")).toBeVisible();
+      await expect(page.getByText("Balance Due")).toBeVisible();
       await expect(page.getByText("Unpaid")).toBeVisible();
-      await expect(page.getByText("Pay at clinic")).toBeVisible();
+      await expect(page.getByText("Payment Information")).toBeVisible();
+      await expect(
+        page.getByText(
+          "Pay at clinic reception — Cash, Credit/Debit Card, GCash, or Bank Transfer accepted."
+        )
+      ).toBeVisible();
       await expect(page.getByRole("button", { name: "Print / Save PDF" })).toBeVisible();
 
       const receipt = page.locator("[data-invoice-receipt]");
       await expect(receipt).toBeVisible();
       await expect(receipt).toHaveClass(/print:shadow-none/);
+      await expect(receipt).toHaveClass(/print:rounded-none/);
+      await expect(receipt).toHaveClass(/print:p-0/);
+      await expect(receipt).toHaveClass(/print:max-w-none/);
+      await expect(receipt).toHaveClass(/print:border-0/);
 
       await assertNoHorizontalOverflow(page);
       if (viewport.width < 1024) {
         await assertMobileAppHeader(page);
       }
       await assertAxeClean(page);
-
-      await page.emulateMedia({ media: "print" });
-      await expect(page.locator("header").first()).toBeHidden();
-      await expect(page.getByRole("button", { name: "Print / Save PDF" })).toBeHidden();
-      await expect(receipt).toBeVisible();
     });
   }
+
+  test("invoice print mode hides chrome and keeps a white A4 commercial invoice", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(invoiceHref);
+    await expect(page.getByRole("heading", { name: "INVOICE" })).toBeVisible();
+
+    await page.emulateMedia({ media: "print" });
+
+    const printed = await page.evaluate(() => {
+      const body = window.getComputedStyle(document.body).backgroundColor;
+      const html = window.getComputedStyle(document.documentElement).backgroundColor;
+      const receipt = document.querySelector("[data-invoice-receipt]");
+      const receiptBg = receipt ? window.getComputedStyle(receipt).backgroundColor : "";
+      return { body, html, receiptBg };
+    });
+    expect(printed.body).toBe("rgb(255, 255, 255)");
+    expect(printed.html).toBe("rgb(255, 255, 255)");
+    expect(printed.receiptBg).toBe("rgb(255, 255, 255)");
+
+    await expect(page.locator("header").first()).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Print / Save PDF" })).toBeHidden();
+
+    await expect(page.getByRole("heading", { name: "INVOICE" })).toBeVisible();
+    await expect(page.getByText("BILL TO")).toBeVisible();
+    await expect(page.getByText("VISIT DETAILS")).toBeVisible();
+    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.getByText("Subtotal")).toBeVisible();
+    await expect(page.getByText("Balance Due")).toBeVisible();
+    await expect(page.getByText("Payment Information")).toBeVisible();
+    await expect(page.locator("[data-invoice-receipt]")).toBeVisible();
+  });
 
   test("patient appointments list shows the unpaid invoice link", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -488,8 +540,12 @@ test.describe("staff routes invoices", () => {
     await assertAxeClean(page);
 
     await page.goto(`/invoices/${booked!.invoice!.id}`);
-    await expect(page.locator("#main").getByText("Paid · GCash")).toBeVisible();
-    await expect(page.locator("#main").getByText("Paid by GCash")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "INVOICE" })).toBeVisible();
+    await expect(page.locator("#main").getByText("Paid", { exact: true })).toBeVisible();
+    await expect(page.getByText("Amount Paid")).toBeVisible();
+    await expect(page.getByText(/Paid on .+ by GCash/)).toBeVisible();
+    await expect(page.getByText("₱800.00").first()).toBeVisible();
+    await assertNoHorizontalOverflow(page);
     await assertAxeClean(page);
   });
 });

@@ -239,6 +239,10 @@ describe("pricing snapshots and pay-at-clinic invoices", () => {
       dentistProfileId: null,
     });
     expect(owner?.id).toBe(invoiceId);
+    expect(owner?.patientEmail).toMatch(/@dentalmvp\.local$/);
+    expect(owner?.patientPhone).toBeNull();
+    expect(owner?.durationMin).toBe(30);
+    expect(owner?.patientName).toBe("Invoice Patient A");
 
     const stranger = await getInvoiceByIdForUser({
       invoiceId,

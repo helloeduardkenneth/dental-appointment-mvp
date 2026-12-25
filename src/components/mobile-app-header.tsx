@@ -51,7 +51,7 @@ export function MobileAppHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#F3F5F4]/90 backdrop-blur-md print:hidden lg:hidden">
+      <header data-print-hide="" className="sticky top-0 z-40 bg-[#F3F5F4]/90 backdrop-blur-md print:hidden lg:hidden">
         <div className="flex h-16 items-center justify-between gap-3 px-4">
           <Link
             href={homeHref}

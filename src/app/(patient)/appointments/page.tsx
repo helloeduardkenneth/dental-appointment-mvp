@@ -257,7 +257,7 @@ function PatientAppointmentsContent() {
               <Card key={n}>
                 <CardContent className="space-y-2 p-5">
                   <Skeleton className="h-6 w-32" />
-                  <Skeleton className="h-4 w-64" />
+                  <Skeleton className="h-4 w-full max-w-64" />
                   <Skeleton className="h-4 w-48" />
                 </CardContent>
               </Card>

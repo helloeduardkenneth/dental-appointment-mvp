@@ -15,9 +15,9 @@ const INVOICE_INCLUDE = {
       status: true,
       patientId: true,
       dentistId: true,
-      patient: { select: { fullName: true } },
+      patient: { select: { fullName: true, email: true, phone: true } },
       dentist: { select: { user: { select: { fullName: true } } } },
-      service: { select: { name: true } },
+      service: { select: { name: true, durationMin: true } },
     },
   },
 } as const;

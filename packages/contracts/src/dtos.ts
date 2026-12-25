@@ -145,8 +145,11 @@ export const InvoiceDtoSchema = InvoiceSummaryDtoSchema.extend({
   paidAt: IsoDateTimeSchema.nullable(),
   voidedAt: IsoDateTimeSchema.nullable(),
   patientName: z.string(),
+  patientEmail: z.string().email(),
+  patientPhone: z.string().nullable(),
   dentistName: z.string(),
   serviceName: z.string(),
+  durationMin: z.number().int().positive(),
   startsAt: IsoDateTimeSchema,
   endsAt: IsoDateTimeSchema,
 });

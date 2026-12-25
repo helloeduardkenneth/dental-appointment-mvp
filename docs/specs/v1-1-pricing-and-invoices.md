@@ -65,8 +65,43 @@ One invoice belongs to one appointment.
 
 - `/` and `/book` Step 1 show the formatted PHP price beside the duration pill. Service cards stay borderless, keep the selectable radio indicator, and do not overflow at `320px`.
 - `/book` Step 4 review and `/book/confirmed/[id]` show the itemized service, the fixed peso price, a compact borderless `Unpaid · Pay at clinic` pill, and a `View Invoice` action.
-- `/invoices/[id]` is the printable receipt: Brightshine logo and clinic name, invoice number, issue date, patient and dentist names, itemized service and peso total, and a borderless status pill (`Unpaid` amber, `Paid` emerald, `Void` slate). A paid invoice also shows the payment method. An unpaid invoice shows `Pay at clinic`.
-- The receipt card uses `print:shadow-none`. `Print / Save PDF` calls `window.print()`. Print CSS hides the app header, navigation, and print button.
+- `/invoices/[id]` is a standard professional A4 commercial invoice. Screen and print layouts share the same document structure.
+- Invoice currency values use tabular numerals and always show two decimal places: `80000` renders as `₱800.00`, `150000` renders as `₱1,500.00`. Other clinic surfaces keep the shorter `₱800` / `₱1,500` format.
+- `GET /api/v1/invoices/:id` adds `patientEmail`, nullable `patientPhone`, and `durationMin` so the invoice can render bill-to contact details and the line-item duration. Existing invoice fields stay unchanged.
+
+### Invoice header
+
+- Two-column header: `flex flex-col sm:flex-row print:flex-row justify-between`.
+- Left: Brightshine brand mark, `Brightshine Dental`, and clinic subtitle `Makati City, Metro Manila · Asia/Manila`.
+- Right: bold uppercase `INVOICE` in `#0F5C54` with `tracking-wide`, the invoice number (`INV-YYYY-NNNN`), the `Issued` date, and a compact inline borderless status pill (`Unpaid` amber, `Paid` emerald, `Void` slate).
+
+### Metadata band
+
+- `grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-6`.
+- Left, `BILL TO`: patient name, email, and phone when the patient record has one.
+- Right, `VISIT DETAILS`: attending dentist, visit date and time slot in Asia/Manila, and a short appointment reference taken from the appointment id.
+
+### Line items and totals
+
+- Semantic `<table>` with a soft-tinted header row (`bg-[#F3F5F4]`) and columns `Description`, `Duration`, `Qty`, `Unit Price`, and `Amount`.
+- Quantity is `1`. Unit price and amount equal the invoice snapshot.
+- Below `sm`, the table stays within the viewport with compact column sizing. From `sm` upward and in print, all five columns render cleanly. The page never overflows horizontally at `320px`.
+- Right-aligned totals: `Subtotal`, `Tax / Fees` (`₱0.00`), a subtle divider, then bold `Balance Due` when `UNPAID` or `Amount Paid` when `PAID`, in `#0F5C54`. A `VOID` invoice shows `Balance Due` of `₱0.00`.
+
+### Footer band
+
+- `grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-6`.
+- `Payment Information`: unpaid invoices say `Pay at clinic reception — Cash, Credit/Debit Card, GCash, or Bank Transfer accepted.` Paid invoices show the paid date and payment method. Void invoices show the voided date and a short void note.
+- `Policy & Notes`: patients may reschedule or cancel online until 12 hours before the visit, and a brief thank-you line.
+
+### Print and PDF
+
+- `@page { size: A4 portrait; margin: 16mm; }`.
+- `@media print` forces `background: #ffffff !important` on `html`, `body`, and outer wrappers so the printed PDF has no gray background slab.
+- The invoice container strips card chrome in print: `print:rounded-none print:shadow-none print:p-0 print:max-w-none print:border-0`.
+- Print hides app navigation, bottom tab bars, back links, and action buttons (`print:hidden`), including `Print / Save PDF`.
+- `print-color-adjust: exact; -webkit-print-color-adjust: exact;` keeps the `#0F5C54` brand mark, status pill, and soft table header tint in PDFs.
+- `Print / Save PDF` calls `window.print()`.
 - Patient `/appointments` cards show the invoice status pill and an `Invoice` link.
 - Dentist `/dentist` visits show the invoice status pill and an `Invoice` link. `CONFIRMED` or `COMPLETED` visits with an `UNPAID` invoice also show `Mark as Paid` with a Cash / Card / GCash / Bank Transfer picker.
 
@@ -76,4 +111,5 @@ Order of work: this spec, then failing tests, then the fix, then CI.
 
 - Vitest covers the peso formatter, price snapshotting, dentist-only `UNPAID` to `PAID`, immutability, `CANCELLED` / `NO_SHOW` auto-void, and invoice ownership (`401` / `404`).
 - Playwright plus `@axe-core/playwright` checks prices on `/` and `/book`, that booking creates an unpaid invoice the patient can open and print, that a dentist can mark a confirmed visit paid, zero horizontal overflow at `320×568`, `390×844`, and `1280×800`, and zero WCAG 2.1 AA violations including `/invoices/[id]`.
+- A Playwright print-mode test calls `page.emulateMedia({ media: 'print' })` on `/invoices/[id]` and asserts a pure white printed background (`rgb(255, 255, 255)` on `body` and the invoice container), hidden app navigation, bottom tab bar, and Print button, and the commercial invoice elements `INVOICE`, `BILL TO`, `VISIT DETAILS`, a semantic `<table>`, `Subtotal`, `Balance Due` or `Amount Paid`, and `Payment Information`.
 - GitHub Actions still runs lint, typecheck, Vitest, Playwright including axe-core, and the production build.

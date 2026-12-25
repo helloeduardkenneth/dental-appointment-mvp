@@ -138,9 +138,9 @@ export type InvoiceWithAppointment = Invoice & {
   appointment: {
     startsAt: Date;
     endsAt: Date;
-    patient: Pick<User, "fullName">;
+    patient: Pick<User, "fullName" | "email" | "phone">;
     dentist: { user: Pick<User, "fullName"> };
-    service: Pick<Service, "name">;
+    service: Pick<Service, "name" | "durationMin">;
   };
 };
 
@@ -152,8 +152,11 @@ export function toInvoiceDto(invoice: InvoiceWithAppointment): InvoiceDto {
     paidAt: invoice.paidAt?.toISOString() ?? null,
     voidedAt: invoice.voidedAt?.toISOString() ?? null,
     patientName: invoice.appointment.patient.fullName,
+    patientEmail: invoice.appointment.patient.email,
+    patientPhone: invoice.appointment.patient.phone,
     dentistName: invoice.appointment.dentist.user.fullName,
     serviceName: invoice.appointment.service.name,
+    durationMin: invoice.appointment.service.durationMin,
     startsAt: invoice.appointment.startsAt.toISOString(),
     endsAt: invoice.appointment.endsAt.toISOString(),
   };

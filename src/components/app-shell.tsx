@@ -85,7 +85,7 @@ export function AppShell({
   const permitted = allowedRoles ?? (requiredRole ? [requiredRole] : []);
   if (isLoading || !user || !permitted.includes(user.role)) {
     return (
-      <div className="min-h-screen bg-[#F3F5F4]">
+      <div data-app-shell="" className="min-h-screen bg-[#F3F5F4] print:bg-white">
         <div className="px-4 py-4 sm:px-6">
           <Skeleton className="h-9 w-56" />
         </div>
@@ -113,7 +113,13 @@ export function AppShell({
   const isDentist = shellRole === "DENTIST";
 
   return (
-    <div className={cn("min-h-screen bg-[#F3F5F4] pb-24", isDentist ? "lg:pb-0" : "md:pb-8")}>
+    <div
+      data-app-shell=""
+      className={cn(
+        "min-h-screen bg-[#F3F5F4] pb-24 print:bg-white print:pb-0",
+        isDentist ? "lg:pb-0" : "md:pb-8"
+      )}
+    >
       <MobileAppHeader
         homeHref={isDentist ? "/dentist" : "/book"}
         userName={user.name}
@@ -125,7 +131,7 @@ export function AppShell({
       />
 
       {!isDentist && (
-        <header className="sticky top-0 z-30 hidden bg-[#F3F5F4]/90 backdrop-blur-md print:hidden lg:block">
+        <header data-print-hide="" className="sticky top-0 z-30 hidden bg-[#F3F5F4]/90 backdrop-blur-md print:hidden lg:block">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
             <div className="flex items-center gap-6">
               <Link href="/" className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2">
@@ -245,7 +251,7 @@ export function AppShell({
         <main
           id="main"
           className={cn(
-            "w-full",
+            "w-full print:max-w-none print:px-0 print:py-0 print:pb-0",
             fullBleed
               ? ""
               : cn(

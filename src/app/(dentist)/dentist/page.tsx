@@ -298,15 +298,15 @@ function DentistDailyBoardContent() {
           ))}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]">
-        <div className="rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-5">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]">
+        <div className="min-w-0 rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:p-5">
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4].map((n) => (
               <Card key={n}>
                 <CardContent className="space-y-2 p-5">
                   <Skeleton className="h-5 w-32" />
-                  <Skeleton className="h-4 w-64" />
+                  <Skeleton className="h-4 w-full max-w-64" />
                 </CardContent>
               </Card>
             ))}
@@ -587,7 +587,7 @@ function DentistDailyBoardContent() {
           </div>
         )}
         </div>
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <Card>
             <CardContent className="space-y-3 p-5 pt-5 sm:pt-5">
               <h2 className="text-sm font-semibold">Chair utilization</h2>

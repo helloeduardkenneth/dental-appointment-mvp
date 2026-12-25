@@ -83,14 +83,40 @@
 }
 
 @media print {
-  body {
+  @page {
+    size: A4 portrait;
+    margin: 16mm;
+  }
+
+  html,
+  body,
+  body > *,
+  [data-app-shell],
+  #main {
     background: #ffffff !important;
   }
 
-  header,
+  html,
+  body,
+  [data-invoice-receipt],
+  [data-invoice-receipt] * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  [data-app-shell] > header,
+  header[data-print-hide],
   nav,
-  [data-print-hide] {
+  aside,
+  [data-print-hide],
+  a[href="#main"] {
     display: none !important;
+  }
+
+  #main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 }
 
