@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={plusJakarta.variable}>
+    <html lang="en" className={`${plusJakarta.variable} scroll-pb-24`}>
       <head>
         <meta property="og:title" content="Brightshine Dental" />
         <meta property="og:image" content="/og.jpg" />

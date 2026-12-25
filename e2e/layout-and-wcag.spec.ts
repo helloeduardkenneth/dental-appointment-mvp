@@ -192,6 +192,102 @@ test.describe("patient routes dentist cards", () => {
   }
 });
 
+async function bookPendingAppointment(page: Page): Promise<string> {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/book");
+  await page.getByRole("radio", { name: /Dental Checkup/ }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Choose your dentist" })).toBeVisible();
+  await page.locator("[data-dentist-card]").first().click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: /Choose a date/ })).toBeVisible();
+
+  const dateInput = page.locator("#booking-date");
+  let picked = false;
+  for (let offset = 0; offset < 10; offset += 1) {
+    await expect(
+      page.getByText(/No available times|Morning|Afternoon|Evening/).first()
+    ).toBeVisible();
+    const slot = page.locator("button[aria-pressed]:not([disabled])").filter({ hasText: /(AM|PM)/ }).first();
+    if ((await slot.count()) > 0) {
+      await slot.click();
+      picked = true;
+      break;
+    }
+    const current = await dateInput.inputValue();
+    const next = new Date(`${current}T12:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    await dateInput.fill(next.toISOString().slice(0, 10));
+  }
+  expect(picked).toBe(true);
+
+  await page.getByRole("button", { name: "Review & confirm" }).click();
+  await page.getByRole("button", { name: "Confirm booking" }).click();
+  await page.waitForURL(/\/book\/confirmed\//);
+  return page.url();
+}
+
+test.describe("patient routes confirmation", () => {
+  let confirmationUrl = "";
+
+  test.beforeAll(async ({ browser }) => {
+    const context = await browser.newContext({
+      storageState: "e2e/.auth/patient.json",
+    });
+    const page = await context.newPage();
+    confirmationUrl = await bookPendingAppointment(page);
+    await context.close();
+  });
+
+  for (const viewport of [
+    { name: "reflow-320", width: 320, height: 568 },
+    { name: "phone-390", width: 390, height: 844 },
+  ] as const) {
+    test(`/book/confirmed keeps a compact Pending pill and clear CTA at ${viewport.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto(confirmationUrl);
+      await expect(page.getByRole("heading", { name: "Appointment requested" })).toBeVisible();
+      await assertNoHorizontalOverflow(page);
+
+      const card = page.locator("[data-confirmation-card]");
+      const badge = page.locator("[data-status-badge]").filter({ hasText: "Pending" });
+      await expect(card).toBeVisible();
+      await expect(badge).toBeVisible();
+      const cardBox = await card.boundingBox();
+      const badgeBox = await badge.boundingBox();
+      expect(cardBox).toBeTruthy();
+      expect(badgeBox).toBeTruthy();
+      expect(badgeBox!.width).toBeLessThan(cardBox!.width * 0.5);
+
+      const title = page.getByRole("heading", { name: "Appointment requested" });
+      const titleBox = await title.boundingBox();
+      const dateLine = page.locator("[data-confirmation-summary] p").nth(1);
+      const dateBox = await dateLine.boundingBox();
+      expect(titleBox?.height ?? 99).toBeLessThanOrEqual(36);
+      expect(dateBox?.height ?? 99).toBeLessThanOrEqual(24);
+
+      const cta = page.getByRole("link", { name: "View My Appointments" });
+      const bottomNav = page.getByRole("navigation", { name: "Mobile navigation" });
+      await cta.scrollIntoViewIfNeeded();
+      await cta.evaluate((node) => node.scrollIntoView({ block: "end", inline: "nearest" }));
+      const ctaBox = await cta.boundingBox();
+      const navBox = await bottomNav.boundingBox();
+      expect(ctaBox).toBeTruthy();
+      expect(navBox).toBeTruthy();
+      expect(ctaBox!.y + ctaBox!.height).toBeLessThanOrEqual(navBox!.y + 0.5);
+
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth);
+      await assertAxeClean(page);
+    });
+  }
+});
+
 test.describe("staff routes", () => {
   for (const route of STAFF_ROUTES) {
     for (const viewport of VIEWPORTS) {

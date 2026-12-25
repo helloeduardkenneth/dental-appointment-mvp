@@ -241,7 +241,12 @@ export function AppShell({
           id="main"
           className={cn(
             "w-full",
-            fullBleed ? "" : "mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8"
+            fullBleed
+              ? ""
+              : cn(
+                  "mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8",
+                  !isDentist && "pb-24 md:pb-8"
+                )
           )}
         >
           {children}

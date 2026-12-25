@@ -18,7 +18,7 @@ const STATUS_META: Record<
 > = {
   PENDING: {
     label: "Pending",
-    className: "bg-[#FDF4E3] text-[#6E4511] border-[#EAD09E]",
+    className: "bg-[#FEF3C7] text-[#92400E]",
     Icon: Clock,
   },
   CONFIRMED: {
@@ -52,15 +52,24 @@ export function StatusBadge({
 }) {
   const meta = STATUS_META[status];
   const Icon = meta.Icon;
+  const pending = status === "PENDING";
   return (
     <span
+      data-status-badge=""
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
-        meta.className,
+        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full text-xs",
+        pending
+          ? "bg-[#FEF3C7] px-2.5 py-1 font-semibold text-[#92400E]"
+          : "border px-2.5 py-0.5 font-medium",
+        pending ? "" : meta.className,
         className
       )}
     >
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      {pending ? (
+        <span data-status-dot="" className="h-1.5 w-1.5 rounded-full bg-[#D97706]" aria-hidden="true" />
+      ) : (
+        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      )}
       <span>{meta.label}</span>
     </span>
   );

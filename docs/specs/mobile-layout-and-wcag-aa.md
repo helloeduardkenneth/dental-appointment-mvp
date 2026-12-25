@@ -2,7 +2,7 @@
 
 Status: frozen  
 Owner: UI / UX Designer and QA Tester  
-Applies to: `/`, `/book`, `/appointments`, `/login`, `/register`, `/dentist`, `/dentist/time-blocks`
+Applies to: `/`, `/book`, `/book/confirmed/[id]`, `/appointments`, `/login`, `/register`, `/dentist`, `/dentist/time-blocks`
 
 This spec is the acceptance contract for the mobile layout and accessibility pass. Implementation, Vitest, Playwright, and axe-core checks must match it. API contracts under `/api/v1/*`, `BRIGHTSHINE_STAFF_ACCESS`, and `BRIGHTSHINE_DEMO_PATIENT_ACCESS` stay unchanged.
 
@@ -69,6 +69,34 @@ Each `/book` Step 2 **Choose your dentist** option is a strict horizontal **Imag
 - Geometry: the portrait’s right edge is at or left of the text column’s left edge (`image.right <= textColumn.left`). The portrait’s left, top, and bottom edges match the card shell.
 - These cards stay inside the viewport with zero horizontal overflow down to `320×568`, and the Step 2 view reports zero WCAG 2.1 AA axe violations.
 
+## 3.1 Booking confirmation screen
+
+`/book/confirmed/[id]` is a compact confirmation view. The post-booking screen uses this type scale, spacing, and status treatment.
+
+### Compact mobile type scale
+
+- **Title:** `text-xl sm:text-2xl font-semibold tracking-[-0.02em]`. It fits on one line beside a compact `32×32px` check icon badge.
+- **Time:** `text-xl font-semibold tabular-nums` (for example `9:00 AM`).
+- **Date and range on one line:** `text-xs sm:text-sm text-slate-500 tabular-nums` (for example `Mon, Dec 28, 2026 · 9:00–9:45 AM`).
+- **Service:** `text-base font-semibold text-slate-900`.
+- **Dentist row:** `32×32px` circular avatar plus `text-sm text-slate-700`.
+- The two policy and tracking paragraphs collapse into one concise `text-sm text-slate-500` line: `Pending clinic confirmation. You can reschedule or cancel up to 12h before your visit in My Appointments.`
+
+### Inline borderless Pending status pill
+
+- The stretched full-width bordered `Pending` bar is replaced by a compact inline borderless pill: `inline-flex w-fit items-center gap-1.5 bg-[#FEF3C7] text-[#92400E] text-xs font-semibold px-2.5 py-1 rounded-full`.
+- The pill has zero border and a subtle `6px` `#D97706` dot.
+- It sits inline beside the appointment header or time row.
+- The shared status badge never stretches full-width for `Pending` or any other status. At `390×844` and `320×568`, the rendered badge width is less than half the confirmation card width (`badge.width < card.width * 0.5`).
+
+### Compact card rhythm and bottom-nav clearance
+
+- Outer card: `px-4 py-5 sm:p-6 space-y-4`, with a soft `#F7F9F8` inner summary block (`rounded-xl p-4 space-y-3`). The tighter horizontal padding keeps the title and the date-and-range line on one line at `320×568`.
+- The Pending pill sits beside the time. The date and range use the full summary width beneath that row.
+- The primary CTA is a full-width `h-11` `View My Appointments` control (`w-full`).
+- Mobile patient pages add `pb-24` (or equivalent safe bottom clearance) on `<main>` so `View My Appointments` is fully visible above the fixed bottom tab bar. Once the CTA is scrolled into view, `cta.bottom <= bottomNav.top`.
+- At `390×844` and `320×568`, the confirmation view has zero horizontal overflow (`scrollWidth <= innerWidth`) and zero WCAG 2.1 AA axe violations.
+
 ## 4. Photographic banners and contrast
 
 - Landing and patient photographic banners use a full-width dark scrim of at least `bg-[#0B2E2A]/75`.
@@ -93,7 +121,7 @@ axe-core is run with tags `wcag2a`, `wcag2aa`, `wcag21a`, and `wcag21aa`. Each l
 
 Order of work: this spec, then failing tests, then the fix, then CI.
 
-- Vitest covers header/drawer behavior, the booking stepper, the staff date bar, and the Step 2 dentist option cards, plus existing unit tests.
-- Playwright (`@playwright/test`) plus `@axe-core/playwright` covers the routes and viewports in this spec, including the horizontal dentist card geometry and `aria-pressed` toggle on `/book` Step 2.
+- Vitest covers header/drawer behavior, the booking stepper, the staff date bar, the Step 2 dentist option cards, and the booking confirmation card, plus existing unit tests.
+- Playwright (`@playwright/test`) plus `@axe-core/playwright` covers the routes and viewports in this spec, including the horizontal dentist card geometry and `aria-pressed` toggle on `/book` Step 2, and the confirmation view at `390×844` and `320×568`.
 - E2E auth uses a disposable registered patient or runtime test secrets from the environment. Production secret values are never committed.
 - GitHub Actions runs lint, typecheck, Vitest, Playwright including axe-core WCAG 2.1 AA, and the production build. A failure in any of those blocks the pull request.
