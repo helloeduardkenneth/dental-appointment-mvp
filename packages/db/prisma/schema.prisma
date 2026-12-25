@@ -27,6 +27,19 @@ enum TimeBlockType {
   OTHER
 }
 
+enum InvoiceStatus {
+  UNPAID
+  PAID
+  VOID
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  GCASH
+  BANK_TRANSFER
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   email        String   @unique @db.VarChar(255)
@@ -122,9 +135,11 @@ model Service {
   code        String   @unique @db.VarChar(32)
   name        String   @db.VarChar(120)
   description String?  @db.Text
-  durationMin Int      @map("duration_min") @db.SmallInt
-  bufferMin   Int      @default(10) @map("buffer_min") @db.SmallInt
-  isActive    Boolean  @default(true) @map("is_active")
+  durationMin    Int      @map("duration_min") @db.SmallInt
+  bufferMin      Int      @default(10) @map("buffer_min") @db.SmallInt
+  priceCentavos  Int      @map("price_centavos")
+  currency       String   @default("PHP") @db.VarChar(3)
+  isActive       Boolean  @default(true) @map("is_active")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -148,19 +163,41 @@ model Appointment {
   cancellationReason String?           @map("cancellation_reason") @db.VarChar(300)
   cancelledAt        DateTime?         @map("cancelled_at") @db.Timestamptz(6)
   cancelledById      String?           @map("cancelled_by_id") @db.Uuid
-  idempotencyKey     String?           @unique @map("idempotency_key") @db.VarChar(128)
-  version            Int               @default(1)
-  rescheduleCount    Int               @default(0) @map("reschedule_count") @db.SmallInt
-  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  idempotencyKey      String?           @unique @map("idempotency_key") @db.VarChar(128)
+  version             Int               @default(1)
+  rescheduleCount     Int               @default(0) @map("reschedule_count") @db.SmallInt
+  quotedPriceCentavos Int               @map("quoted_price_centavos")
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   patient     User           @relation("PatientAppointments", fields: [patientId], references: [id], onDelete: Restrict)
   dentist     DentistProfile @relation(fields: [dentistId], references: [id], onDelete: Restrict)
   service     Service        @relation(fields: [serviceId], references: [id], onDelete: Restrict)
   cancelledBy User?          @relation("CancelledByAppointments", fields: [cancelledById], references: [id], onDelete: SetNull)
+  invoice     Invoice?
 
   @@index([dentistId, startsAt])
   @@index([patientId, startsAt(sort: Desc)])
   @@index([status, startsAt])
   @@map("appointments")
+}
+
+model Invoice {
+  id             String         @id @default(uuid()) @db.Uuid
+  invoiceNumber  String         @unique @map("invoice_number") @db.VarChar(32)
+  appointmentId  String         @unique @map("appointment_id") @db.Uuid
+  amountCentavos Int            @map("amount_centavos")
+  currency       String         @default("PHP") @db.VarChar(3)
+  status         InvoiceStatus  @default(UNPAID)
+  paymentMethod  PaymentMethod? @map("payment_method")
+  issuedAt       DateTime       @default(now()) @map("issued_at") @db.Timestamptz(6)
+  paidAt         DateTime?      @map("paid_at") @db.Timestamptz(6)
+  voidedAt       DateTime?      @map("voided_at") @db.Timestamptz(6)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("invoices")
 }

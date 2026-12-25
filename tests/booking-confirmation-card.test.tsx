@@ -14,6 +14,15 @@ describe("BookingConfirmationCard", () => {
         endsAt="2026-12-28T01:45:00.000Z"
         serviceName="Dental Checkup"
         dentistName="Dr. Maria Santos"
+        quotedPriceCentavos={80000}
+        invoice={{
+          id: "11111111-1111-4111-8111-111111111111",
+          invoiceNumber: "INV-2026-0001",
+          status: "UNPAID",
+          amountCentavos: 80000,
+          currency: "PHP",
+          paymentMethod: null,
+        }}
       />
     );
 
@@ -41,6 +50,12 @@ describe("BookingConfirmationCard", () => {
     expect(screen.getByText("Dental Checkup").className).toContain("text-base");
     expect(screen.getByText("Dental Checkup").className).toContain("font-semibold");
     expect(screen.getByText("Dental Checkup").className).toContain("text-slate-900");
+    expect(screen.getByText("₱800").className).toContain("tabular-nums");
+    expect(screen.getByText("Unpaid · Pay at clinic")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View Invoice" })).toHaveAttribute(
+      "href",
+      "/invoices/11111111-1111-4111-8111-111111111111"
+    );
 
     expect(screen.getByText("Dr. Maria Santos").className).toContain("text-sm");
     expect(screen.getByText("Dr. Maria Santos").className).toContain("text-slate-700");

@@ -9,6 +9,7 @@ import { DentistAvatar, DentistPortrait } from "@/components/clinic-art";
 import { formatClinicDateLong, formatLocalHHmmTo12h, getClinicTodayString, addDaysToClinicDate } from "@/lib/clinic-time";
 import { apiFetch } from "@/lib/api-client";
 import { CLINIC_NAME } from "@/lib/clinic";
+import { formatPhpCentavos } from "@/lib/money";
 import { useCurrentUser } from "@/components/app-shell";
 import { BrightshineLogo, BrightshineWordmark } from "@/components/brightshine-mark";
 import { Alert } from "@/components/ui/alert";
@@ -349,9 +350,14 @@ export default function HomePage() {
                           : `group rounded-2xl bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)] ${span}`
                       }
                     >
-                      <p className="text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">
-                        {service.durationMin} min
-                      </p>
+                      <div className="flex flex-wrap items-end justify-between gap-3">
+                        <p className="text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">
+                          {service.durationMin} min
+                        </p>
+                        <p className="text-lg font-semibold tabular-nums text-foreground">
+                          {formatPhpCentavos(service.priceCentavos)}
+                        </p>
+                      </div>
                       <p className="mt-2 text-xs text-muted-foreground">+ {service.bufferMin} min buffer</p>
                       <h3 className="mt-5 text-xl font-semibold tracking-[-0.02em] text-foreground">{service.name}</h3>
                       {service.description && (

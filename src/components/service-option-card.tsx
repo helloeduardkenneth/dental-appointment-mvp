@@ -2,11 +2,13 @@
 
 import { Sparkles } from "lucide-react";
 import { OptionRadio } from "@/components/option-radio";
+import { formatPhpCentavos } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 export function ServiceOptionCard({
   name,
   durationMin,
+  priceCentavos,
   description,
   selected,
   onSelect,
@@ -14,6 +16,7 @@ export function ServiceOptionCard({
 }: {
   name: string;
   durationMin: number;
+  priceCentavos: number;
   description?: string | null;
   selected: boolean;
   onSelect: () => void;
@@ -45,8 +48,13 @@ export function ServiceOptionCard({
         </span>
         <span className="min-w-0">
           <span className="block font-semibold text-slate-900">{name}</span>
-          <span className="mt-1 inline-flex rounded-full bg-[#F3F5F4] px-2 py-0.5 text-xs font-medium text-slate-700">
-            {durationMin} min
+          <span className="mt-1 flex flex-wrap items-center gap-2">
+            <span className="inline-flex rounded-full bg-[#F3F5F4] px-2 py-0.5 text-xs font-medium text-slate-700">
+              {durationMin} min
+            </span>
+            <span className="text-sm font-semibold tabular-nums text-slate-900">
+              {formatPhpCentavos(priceCentavos)}
+            </span>
           </span>
           {description ? (
             <span className="mt-1.5 line-clamp-2 block text-xs text-slate-600">{description}</span>

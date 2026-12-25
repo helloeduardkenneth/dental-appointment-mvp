@@ -13,6 +13,7 @@ describe("ServiceOptionCard", () => {
       <ServiceOptionCard
         name="Dental Checkup"
         durationMin={30}
+        priceCentavos={80000}
         description="Routine exam"
         selected={false}
         onSelect={onSelect}
@@ -38,6 +39,10 @@ describe("ServiceOptionCard", () => {
     expect(duration.className).toContain("text-slate-700");
     expect(duration.className).toContain("rounded-full");
 
+    const price = screen.getByText("₱800");
+    expect(price.className).toContain("tabular-nums");
+    expect(duration.compareDocumentPosition(price) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
     const indicator = card.querySelector("[data-option-radio]");
     expect(indicator?.className).toContain("h-5");
     expect(indicator?.className).toContain("w-5");
@@ -50,6 +55,7 @@ describe("ServiceOptionCard", () => {
       <ServiceOptionCard
         name="Dental Checkup"
         durationMin={30}
+        priceCentavos={80000}
         description="Routine exam"
         selected
         onSelect={onSelect}

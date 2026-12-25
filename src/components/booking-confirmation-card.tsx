@@ -3,11 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
-import type { AppointmentStatus } from "@dental/contracts";
+import type { AppointmentStatus, InvoiceSummaryDto } from "@dental/contracts";
 import { DentistAvatar } from "@/components/clinic-art";
+import { InvoiceStatusBadge } from "@/components/invoice-status-badge";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { formatClinicDateLong } from "@/lib/clinic-time";
+import { formatPhpCentavos } from "@/lib/money";
 
 function clinicClock(iso: string): { hour: string; minute: string; period: string } {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -45,6 +47,8 @@ export function BookingConfirmationCard({
   serviceName,
   dentistName,
   notes,
+  quotedPriceCentavos,
+  invoice,
   headingRef,
 }: {
   status: AppointmentStatus;
@@ -53,6 +57,8 @@ export function BookingConfirmationCard({
   serviceName: string;
   dentistName: string;
   notes?: string | null;
+  quotedPriceCentavos: number;
+  invoice: InvoiceSummaryDto | null;
   headingRef?: React.Ref<HTMLHeadingElement>;
 }) {
   const pending = status === "PENDING";
@@ -92,7 +98,27 @@ export function BookingConfirmationCard({
         <p className="whitespace-nowrap text-xs tabular-nums text-slate-500 sm:text-sm">
           {formatClinicDateLong(startsAt)} · {formatConfirmationRange(startsAt, endsAt)}
         </p>
-        <p className="text-base font-semibold text-slate-900">{serviceName}</p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-base font-semibold text-slate-900">{serviceName}</p>
+          <p className="text-base font-semibold tabular-nums text-slate-900">
+            {formatPhpCentavos(quotedPriceCentavos)}
+          </p>
+        </div>
+        {invoice ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <InvoiceStatusBadge
+              status={invoice.status}
+              paymentMethod={invoice.paymentMethod}
+              payAtClinic
+            />
+            <Link
+              href={`/invoices/${invoice.id}`}
+              className="inline-flex min-h-11 items-center text-sm font-medium text-[#0F5C54] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
+            >
+              View Invoice
+            </Link>
+          </div>
+        ) : null}
         <p className="flex items-center gap-2 text-sm text-slate-700">
           <DentistAvatar name={dentistName} className="h-8 w-8 rounded-full" />
           {dentistName}

@@ -9,6 +9,8 @@ const DEFAULT_SERVICES = [
     description: "A calm exam and consultation to review your oral health and plan next steps.",
     durationMin: 30,
     bufferMin: 10,
+    priceCentavos: 80000,
+    currency: "PHP",
   },
   {
     code: "CLEANING",
@@ -16,6 +18,8 @@ const DEFAULT_SERVICES = [
     description: "Professional scaling and polishing for a cleaner, brighter smile.",
     durationMin: 45,
     bufferMin: 10,
+    priceCentavos: 150000,
+    currency: "PHP",
   },
   {
     code: "FILLING",
@@ -23,6 +27,8 @@ const DEFAULT_SERVICES = [
     description: "Tooth-colored restoration for cavities, shaped to match your bite.",
     durationMin: 60,
     bufferMin: 10,
+    priceCentavos: 180000,
+    currency: "PHP",
   },
   {
     code: "EXTRACTION",
@@ -30,6 +36,8 @@ const DEFAULT_SERVICES = [
     description: "Gentle extraction with local anesthesia and clear aftercare guidance.",
     durationMin: 45,
     bufferMin: 10,
+    priceCentavos: 200000,
+    currency: "PHP",
   },
 ] as const;
 
@@ -73,6 +81,8 @@ async function main() {
         description: svc.description,
         durationMin: svc.durationMin,
         bufferMin: svc.bufferMin,
+        priceCentavos: svc.priceCentavos,
+        currency: svc.currency,
         isActive: true,
       },
       create: {
@@ -81,6 +91,8 @@ async function main() {
         description: svc.description,
         durationMin: svc.durationMin,
         bufferMin: svc.bufferMin,
+        priceCentavos: svc.priceCentavos,
+        currency: svc.currency,
         isActive: true,
       },
     });

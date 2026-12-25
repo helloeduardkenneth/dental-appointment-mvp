@@ -24,6 +24,7 @@ import { AppShell } from "@/components/app-shell";
 import { DentistAvatar, EmptyStateMark } from "@/components/clinic-art";
 import { PatientPhotoHeader } from "@/components/patient-photo-header";
 import { SlotGrid } from "@/components/slot-grid";
+import { InvoiceStatusBadge } from "@/components/invoice-status-badge";
 import { StatusBadge } from "@/components/status-badge";
 import { useToast } from "@/components/toast-provider";
 import { Alert } from "@/components/ui/alert";
@@ -328,6 +329,20 @@ function PatientAppointmentsContent() {
                         {appt.cancellationReason && (
                           <p className="mt-2 text-xs text-muted-foreground">Reason: {appt.cancellationReason}</p>
                         )}
+                        {appt.invoice ? (
+                          <div className="mt-3 flex flex-wrap items-center gap-3">
+                            <InvoiceStatusBadge
+                              status={appt.invoice.status}
+                              paymentMethod={appt.invoice.paymentMethod}
+                            />
+                            <Link
+                              href={`/invoices/${appt.invoice.id}`}
+                              className="inline-flex min-h-11 items-center text-sm font-medium text-[#0F5C54] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2"
+                            >
+                              Invoice
+                            </Link>
+                          </div>
+                        ) : null}
                       </div>
                       <StatusBadge status={appt.status} />
                     </div>

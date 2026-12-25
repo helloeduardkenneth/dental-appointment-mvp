@@ -32,7 +32,37 @@ const APPOINTMENT_INCLUDE = {
   patient: { select: { fullName: true } },
   dentist: { select: { user: { select: { fullName: true } } } },
   service: { select: { name: true } },
+  invoice: {
+    select: {
+      id: true,
+      invoiceNumber: true,
+      status: true,
+      amountCentavos: true,
+      currency: true,
+      paymentMethod: true,
+    },
+  },
 } as const;
+
+async function nextInvoiceNumber(
+  tx: { $queryRaw: typeof prisma.$queryRaw },
+  issuedAt: Date
+): Promise<string> {
+  const rows = await tx.$queryRaw<Array<{ n: bigint }>>`SELECT nextval('invoice_number_seq') AS n`;
+  const year = formatClinicDate(issuedAt, CLINIC_TIMEZONE).slice(0, 4);
+  return `INV-${year}-${String(rows[0]?.n ?? 0).padStart(4, "0")}`;
+}
+
+async function voidUnpaidInvoice(
+  tx: { invoice: typeof prisma.invoice },
+  appointmentId: string,
+  nowUtc: Date
+): Promise<void> {
+  await tx.invoice.updateMany({
+    where: { appointmentId, status: "UNPAID" },
+    data: { status: "VOID", voidedAt: nowUtc },
+  });
+}
 
 function addMinutes(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * 60_000);
@@ -147,7 +177,7 @@ export async function createAppointmentTransactional(input: {
 
       const service = await tx.service.findFirst({
         where: { id: input.serviceId, isActive: true },
-        select: { id: true, durationMin: true, bufferMin: true },
+        select: { id: true, durationMin: true, bufferMin: true, priceCentavos: true },
       });
       if (!service) {
         return { ok: false, code: "NOT_FOUND", message: "Service not found." };
@@ -251,6 +281,7 @@ export async function createAppointmentTransactional(input: {
         };
       }
 
+      const invoiceNumber = await nextInvoiceNumber(tx, input.nowUtc);
       const created = await tx.appointment.create({
         data: {
           patientId: input.patientId,
@@ -265,6 +296,16 @@ export async function createAppointmentTransactional(input: {
           idempotencyKey: input.idempotencyKey || null,
           version: 1,
           rescheduleCount: 0,
+          quotedPriceCentavos: service.priceCentavos,
+          invoice: {
+            create: {
+              invoiceNumber,
+              amountCentavos: service.priceCentavos,
+              currency: "PHP",
+              status: "UNPAID",
+              issuedAt: input.nowUtc,
+            },
+          },
         },
         include: APPOINTMENT_INCLUDE,
       });
@@ -534,7 +575,7 @@ export async function cancelAppointmentTransactional(input: {
       return cancelCheck;
     }
 
-    const updated = await tx.appointment.update({
+    await tx.appointment.update({
       where: { id: appt.id },
       data: {
         status: "CANCELLED",
@@ -543,6 +584,11 @@ export async function cancelAppointmentTransactional(input: {
         cancelledById: input.actorUserId,
         version: { increment: 1 },
       },
+    });
+    await voidUnpaidInvoice(tx, appt.id, input.nowUtc);
+
+    const updated = await tx.appointment.findUniqueOrThrow({
+      where: { id: appt.id },
       include: APPOINTMENT_INCLUDE,
     });
 
@@ -599,7 +645,7 @@ export async function updateAppointmentStatusTransactional(input: {
       return transitionCheck;
     }
 
-    const updated = await tx.appointment.update({
+    await tx.appointment.update({
       where: { id: appt.id },
       data: {
         status: input.nextStatus,
@@ -612,6 +658,14 @@ export async function updateAppointmentStatusTransactional(input: {
           : {}),
         version: { increment: 1 },
       },
+    });
+
+    if (input.nextStatus === "CANCELLED" || input.nextStatus === "NO_SHOW") {
+      await voidUnpaidInvoice(tx, appt.id, input.nowUtc);
+    }
+
+    const updated = await tx.appointment.findUniqueOrThrow({
+      where: { id: appt.id },
       include: APPOINTMENT_INCLUDE,
     });
 

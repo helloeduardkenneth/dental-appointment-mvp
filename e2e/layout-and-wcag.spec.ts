@@ -101,6 +101,20 @@ test.describe("public routes", () => {
   }
 });
 
+test.describe("public routes pricing", () => {
+  test("/ shows formatted PHP prices beside service duration", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Dental Checkup" })).toBeVisible();
+    await expect(page.getByText("₱800").first()).toBeVisible();
+    await expect(page.getByText("₱1,500").first()).toBeVisible();
+    await expect(page.getByText("₱1,800").first()).toBeVisible();
+    await expect(page.getByText("₱2,000").first()).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+    await assertAxeClean(page);
+  });
+});
+
 test.describe("patient routes", () => {
   for (const route of PATIENT_ROUTES) {
     for (const viewport of VIEWPORTS) {
@@ -188,10 +202,71 @@ test.describe("patient routes service cards", () => {
       await expect(card).not.toHaveAttribute("aria-pressed");
       await card.click();
       await expect(card).toHaveAttribute("aria-checked", "true");
+      await expect(card.getByText("₱800")).toBeVisible();
       await assertNoHorizontalOverflow(page);
       await assertAxeClean(page);
     });
   }
+});
+
+test.describe("patient routes invoices", () => {
+  let invoiceHref = "";
+
+  test.beforeAll(async ({ browser }) => {
+    const context = await browser.newContext({
+      storageState: "e2e/.auth/patient.json",
+    });
+    const page = await context.newPage();
+    await bookPendingAppointment(page);
+    await expect(page.getByText("₱800")).toBeVisible();
+    await expect(page.getByText("Unpaid · Pay at clinic")).toBeVisible();
+    const invoiceLink = page.getByRole("link", { name: "View Invoice" });
+    await expect(invoiceLink).toBeVisible();
+    invoiceHref = (await invoiceLink.getAttribute("href")) ?? "";
+    await context.close();
+  });
+
+  for (const viewport of [
+    { name: "reflow-320", width: 320, height: 568 },
+    { name: "phone-390", width: 390, height: 844 },
+    { name: "desktop-1280", width: 1280, height: 800 },
+  ] as const) {
+    test(`/invoices receipt stays printable and accessible at ${viewport.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto(invoiceHref);
+      await expect(page.getByRole("heading", { name: /INV-2026-/ })).toBeVisible();
+      await expect(page.locator("#main").getByText("Brightshine Dental")).toBeVisible();
+      await expect(page.getByText("Dental Checkup")).toBeVisible();
+      await expect(page.getByText("₱800").first()).toBeVisible();
+      await expect(page.getByText("Unpaid")).toBeVisible();
+      await expect(page.getByText("Pay at clinic")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Print / Save PDF" })).toBeVisible();
+
+      const receipt = page.locator("[data-invoice-receipt]");
+      await expect(receipt).toBeVisible();
+      await expect(receipt).toHaveClass(/print:shadow-none/);
+
+      await assertNoHorizontalOverflow(page);
+      if (viewport.width < 1024) {
+        await assertMobileAppHeader(page);
+      }
+      await assertAxeClean(page);
+
+      await page.emulateMedia({ media: "print" });
+      await expect(page.locator("header").first()).toBeHidden();
+      await expect(page.getByRole("button", { name: "Print / Save PDF" })).toBeHidden();
+      await expect(receipt).toBeVisible();
+    });
+  }
+
+  test("patient appointments list shows the unpaid invoice link", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/appointments");
+    await expect(page.getByRole("link", { name: "Invoice" }).first()).toBeVisible();
+    await expect(page.getByText("Unpaid").first()).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+    await assertAxeClean(page);
+  });
 });
 
 test.describe("patient routes dentist cards", () => {
@@ -294,6 +369,10 @@ test.describe("patient routes confirmation", () => {
       expect(titleBox?.height ?? 99).toBeLessThanOrEqual(36);
       expect(dateBox?.height ?? 99).toBeLessThanOrEqual(24);
 
+      await expect(page.getByText("₱800")).toBeVisible();
+      await expect(page.getByText("Unpaid · Pay at clinic")).toBeVisible();
+      await expect(page.getByRole("link", { name: "View Invoice" })).toBeVisible();
+
       const cta = page.getByRole("link", { name: "View My Appointments" });
       const bottomNav = page.getByRole("navigation", { name: "Mobile navigation" });
       await cta.scrollIntoViewIfNeeded();
@@ -329,4 +408,88 @@ test.describe("staff routes", () => {
       });
     }
   }
+});
+
+test.describe("staff routes invoices", () => {
+  test("dentist can mark a confirmed unpaid visit as paid", async ({ page, playwright }) => {
+    const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000";
+    const patient = await playwright.request.newContext({ baseURL: origin });
+    const patientName = `Invoice ${Date.now().toString().slice(-6)}`;
+    const email = `e2e.invoice.${Date.now()}@example.com`;
+    const register = await patient.post("/api/v1/auth/register", {
+      headers: { origin, "content-type": "application/json" },
+      data: {
+        name: patientName,
+        email,
+        password: "E2ePatient123!",
+      },
+    });
+    expect(register.ok()).toBeTruthy();
+
+    const services = await patient.get("/api/v1/services");
+    const dentists = await patient.get("/api/v1/dentists");
+    const serviceList = (await services.json()).data as Array<{ id: string; code: string; priceCentavos: number }>;
+    const dentistList = (await dentists.json()).data as Array<{ id: string; displayName: string }>;
+    const checkup = serviceList.find((service) => service.code === "CHECKUP");
+    const santos = dentistList.find((dentist) => dentist.displayName === "Dr. Maria Santos");
+    expect(checkup?.priceCentavos).toBe(80000);
+    expect(santos).toBeTruthy();
+
+    let booked: { id: string; startsAt: string; invoice?: { id: string } } | null = null;
+    for (let offset = 1; offset <= 10 && !booked; offset += 1) {
+      const day = new Date();
+      day.setUTCDate(day.getUTCDate() + offset);
+      const date = day.toISOString().slice(0, 10);
+      const availability = await patient.get(
+        `/api/v1/availability?dentistId=${santos!.id}&serviceId=${checkup!.id}&date=${date}`
+      );
+      if (!availability.ok()) continue;
+      const slots = ((await availability.json()).data.slots ?? []) as Array<{
+        startsAt: string;
+        available: boolean;
+      }>;
+      const slot = slots.find((item) => item.available);
+      if (!slot) continue;
+      const created = await patient.post("/api/v1/appointments", {
+        headers: { origin, "content-type": "application/json" },
+        data: {
+          dentistId: santos!.id,
+          serviceId: checkup!.id,
+          startsAt: slot.startsAt,
+        },
+      });
+      if (created.ok()) {
+        booked = (await created.json()).data;
+      }
+    }
+    expect(booked?.invoice?.id).toBeTruthy();
+    await patient.dispose();
+
+    const clinicDate = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Manila",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(booked!.startsAt));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/dentist?date=${clinicDate}&focus=${booked!.id}`);
+    const visit = page.locator(`[data-appointment-id="${booked!.id}"]`);
+    await expect(visit).toBeVisible();
+    await visit.scrollIntoViewIfNeeded();
+    await visit.getByRole("button", { name: "Confirm" }).click();
+    await expect(visit.getByText("Unpaid")).toBeVisible();
+    await expect(visit.getByRole("link", { name: "Invoice" })).toBeVisible();
+    await visit.getByRole("button", { name: "Mark as Paid" }).click();
+    await page.getByRole("radio", { name: "GCash" }).click();
+    await page.getByRole("button", { name: "Confirm payment" }).click();
+    await expect(visit.getByText("Paid · GCash")).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+    await assertAxeClean(page);
+
+    await page.goto(`/invoices/${booked!.invoice!.id}`);
+    await expect(page.locator("#main").getByText("Paid · GCash")).toBeVisible();
+    await expect(page.locator("#main").getByText("Paid by GCash")).toBeVisible();
+    await assertAxeClean(page);
+  });
 });

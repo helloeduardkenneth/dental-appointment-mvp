@@ -60,6 +60,8 @@ export default function BookingConfirmedPage() {
             serviceName={query.data.serviceName}
             dentistName={query.data.dentistName}
             notes={query.data.notes}
+            quotedPriceCentavos={query.data.quotedPriceCentavos}
+            invoice={query.data.invoice}
             headingRef={headingRef}
           />
         )}

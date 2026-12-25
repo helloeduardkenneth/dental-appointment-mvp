@@ -20,7 +20,9 @@ import {
   getDayOfWeekForClinicDate,
   isBrowserDifferentFromClinicTz,
 } from "@/lib/clinic-time";
+import { formatPhpCentavos } from "@/lib/money";
 import { AppShell } from "@/components/app-shell";
+import { InvoiceStatusBadge } from "@/components/invoice-status-badge";
 import { BookingStepper } from "@/components/booking-stepper";
 import { DentistOptionCard } from "@/components/dentist-option-card";
 import { ServiceOptionCard } from "@/components/service-option-card";
@@ -210,6 +212,7 @@ function BookWizardContent() {
                             key={svc.id}
                             name={svc.name}
                             durationMin={svc.durationMin}
+                            priceCentavos={svc.priceCentavos}
                             description={svc.description}
                             selected={selected}
                             onSelect={() => {
@@ -451,9 +454,16 @@ function BookWizardContent() {
         <div className="space-y-4">
           {modalError && <Alert variant="destructive">{modalError}</Alert>}
 
-          <div className="rounded-lg border bg-muted/40 p-4 text-sm space-y-1.5">
-            <p className="font-semibold text-foreground">{selectedService?.name}</p>
-            <p className="text-muted-foreground">
+          <div className="space-y-2 rounded-xl bg-[#F7F9F8] p-4 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <p className="font-semibold text-foreground">{selectedService?.name}</p>
+              {selectedService ? (
+                <p className="font-semibold tabular-nums text-foreground">
+                  {formatPhpCentavos(selectedService.priceCentavos)}
+                </p>
+              ) : null}
+            </div>
+            <p className="text-slate-600">
               {selectedDentist?.displayName} · {selectedService?.durationMin} min
             </p>
             <p className="font-medium tabular-nums text-foreground">
@@ -463,6 +473,7 @@ function BookWizardContent() {
                 : ""}{" "}
               (Asia/Manila)
             </p>
+            <InvoiceStatusBadge status="UNPAID" payAtClinic />
           </div>
 
           <Alert variant="info">

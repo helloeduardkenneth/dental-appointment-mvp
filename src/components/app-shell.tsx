@@ -32,10 +32,12 @@ export function useCurrentUser() {
 
 export function AppShell({
   requiredRole,
+  allowedRoles,
   children,
   fullBleed = false,
 }: {
-  requiredRole: UserRole;
+  requiredRole?: UserRole;
+  allowedRoles?: UserRole[];
   children: React.ReactNode;
   fullBleed?: boolean;
 }) {
@@ -58,10 +60,11 @@ export function AppShell({
       router.replace(`/login?next=${encodeURIComponent(next)}`);
       return;
     }
-    if (user.role !== requiredRole) {
+    const permitted = allowedRoles ?? (requiredRole ? [requiredRole] : []);
+    if (!permitted.includes(user.role)) {
       router.replace(user.role === "DENTIST" ? "/dentist" : "/book");
     }
-  }, [isLoading, isError, user, requiredRole, pathname, router]);
+  }, [isLoading, isError, user, requiredRole, allowedRoles, pathname, router]);
 
   const logoutMutation = useMutation({
     mutationFn: () => apiFetch<void>("/api/v1/auth/logout", { method: "POST" }),
@@ -79,7 +82,8 @@ export function AppShell({
     },
   });
 
-  if (isLoading || !user || user.role !== requiredRole) {
+  const permitted = allowedRoles ?? (requiredRole ? [requiredRole] : []);
+  if (isLoading || !user || !permitted.includes(user.role)) {
     return (
       <div className="min-h-screen bg-[#F3F5F4]">
         <div className="px-4 py-4 sm:px-6">
@@ -94,8 +98,9 @@ export function AppShell({
     );
   }
 
+  const shellRole = user.role;
   const navItems =
-    requiredRole === "PATIENT"
+    shellRole === "PATIENT"
       ? [
           { href: "/book", label: "Book Appointment", mobileLabel: "Book", Icon: CalendarPlus },
           { href: "/appointments", label: "My Appointments", mobileLabel: "Appointments", Icon: ListChecks },
@@ -105,7 +110,7 @@ export function AppShell({
           { href: "/dentist/time-blocks", label: "Time Blocks", mobileLabel: "Time Blocks", Icon: Clock },
         ];
 
-  const isDentist = requiredRole === "DENTIST";
+  const isDentist = shellRole === "DENTIST";
 
   return (
     <div className={cn("min-h-screen bg-[#F3F5F4] pb-24", isDentist ? "lg:pb-0" : "md:pb-8")}>
@@ -120,7 +125,7 @@ export function AppShell({
       />
 
       {!isDentist && (
-        <header className="sticky top-0 z-30 hidden bg-[#F3F5F4]/90 backdrop-blur-md lg:block">
+        <header className="sticky top-0 z-30 hidden bg-[#F3F5F4]/90 backdrop-blur-md print:hidden lg:block">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
             <div className="flex items-center gap-6">
               <Link href="/" className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2">
@@ -181,7 +186,7 @@ export function AppShell({
 
       <div className={cn(isDentist && "lg:flex lg:min-h-[calc(100vh-4rem)]")}>
         {isDentist && (
-          <aside className="hidden w-60 shrink-0 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+          <aside className="hidden w-60 shrink-0 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] print:hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
             <div className="px-4 pb-2 pt-5">
               <Link href="/dentist" className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2">
                 <BrightshineLogo className="h-7 w-7" />
@@ -256,7 +261,7 @@ export function AppShell({
       <nav
         aria-label="Mobile navigation"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md",
+          "fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden",
           isDentist ? "lg:hidden" : "md:hidden"
         )}
       >
