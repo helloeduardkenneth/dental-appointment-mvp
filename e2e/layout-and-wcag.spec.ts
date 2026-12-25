@@ -172,6 +172,28 @@ async function assertHorizontalDentistCards(page: Page) {
   }
 }
 
+test.describe("patient routes service cards", () => {
+  for (const viewport of VIEWPORTS) {
+    test(`/book step 1 service cards expose radio selection at ${viewport.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto("/book");
+      await expect(page.getByRole("heading", { name: "Choose a service" })).toBeVisible();
+      await expect(page.getByText("Select one treatment to continue.")).toBeVisible();
+      await assertNoHorizontalOverflow(page);
+
+      const group = page.getByRole("radiogroup", { name: "Choose a service" });
+      await expect(group).toBeVisible();
+      const card = page.getByRole("radio", { name: /Dental Checkup/ });
+      await expect(card).toHaveAttribute("aria-checked", "false");
+      await expect(card).not.toHaveAttribute("aria-pressed");
+      await card.click();
+      await expect(card).toHaveAttribute("aria-checked", "true");
+      await assertNoHorizontalOverflow(page);
+      await assertAxeClean(page);
+    });
+  }
+});
+
 test.describe("patient routes dentist cards", () => {
   for (const viewport of VIEWPORTS) {
     test(`/book step 2 dentist cards stay horizontal at ${viewport.name}`, async ({ page }) => {
@@ -180,12 +202,16 @@ test.describe("patient routes dentist cards", () => {
       await assertNoHorizontalOverflow(page);
       await assertHorizontalDentistCards(page);
 
+      const group = page.getByRole("radiogroup", { name: "Choose your dentist" });
+      await expect(group).toBeVisible();
+      await expect(page.getByText("Select one dentist to continue.")).toBeVisible();
+
       const first = page.locator("[data-dentist-card]").first();
-      await expect(first).toHaveAttribute("aria-pressed", "false");
+      await expect(first).toHaveAttribute("role", "radio");
+      await expect(first).toHaveAttribute("aria-checked", "false");
+      await expect(first).not.toHaveAttribute("aria-pressed");
       await first.click();
-      await expect(first).toHaveAttribute("aria-pressed", "true");
-      await first.click();
-      await expect(first).toHaveAttribute("aria-pressed", "false");
+      await expect(first).toHaveAttribute("aria-checked", "true");
 
       await assertAxeClean(page);
     });

@@ -60,14 +60,40 @@ Desktop staff pages keep the `240px` left sidebar.
 Each `/book` Step 2 **Choose your dentist** option is a strict horizontal **Image (Left) | Text Detail (Right)** card.
 
 - **Card shell:** `flex flex-row items-stretch overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)] p-0 w-full min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2`
-- **Selected state:** `bg-[#F3F8F7] ring-2 ring-[#0F5C54]` and `aria-pressed="true"`. An unselected card exposes `aria-pressed="false"`.
+- **Selected state:** `bg-[#F3F8F7] ring-2 ring-[#0F5C54]` and `aria-checked="true"`. An unselected card exposes `aria-checked="false"`. Selection uses radio semantics from section 3.2, not `aria-pressed`.
 - **Left column (full-bleed portrait):** `w-28 sm:w-36 shrink-0`, containing `<img className="h-full w-full object-cover object-top block" />`. The portrait is flush to the card’s left, top, and bottom edges, with zero inner padding and zero inner rounding.
 - **Right column (all text details together):** `flex-1 min-w-0 p-4 sm:p-5 flex flex-col justify-center gap-1`, containing:
   - Name: `text-base sm:text-lg font-semibold text-slate-900`
   - Specialty: `text-sm font-medium text-[#0F5C54]`
-  - Hours: `text-xs sm:text-sm text-slate-500 mt-1`
+  - Hours: `text-xs sm:text-sm text-slate-600 mt-1`. On the selected wash `#F3F8F7`, `text-slate-500` is `4.48:1`, so hours use `text-slate-600` to meet `4.5:1`.
 - Geometry: the portrait’s right edge is at or left of the text column’s left edge (`image.right <= textColumn.left`). The portrait’s left, top, and bottom edges match the card shell.
 - These cards stay inside the viewport with zero horizontal overflow down to `320×568`, and the Step 2 view reports zero WCAG 2.1 AA axe violations.
+
+## 3.2 Selectable option affordance
+
+`/book` Step 1 **Choose a service** and Step 2 **Choose your dentist** make each option visibly selectable.
+
+### Circular radio indicator
+
+Every service card, and the top-right of every dentist card’s right text column, shows an explicit `20×20px` circular radio indicator.
+
+- **Unselected:** `h-5 w-5 rounded-full bg-[#F3F5F4] ring-[1.5px] ring-slate-300 shrink-0`
+- **Selected:** a filled `bg-[#0F5C54]` circle with a white `12px` `Check` icon (`aria-hidden="true"`), plus a soft teal wash on the card (`bg-[#F3F8F7] ring-2 ring-[#0F5C54]`)
+
+### Micro-cue and visual anchor
+
+- Under `Choose a service`, the page shows `Select one treatment to continue.` (`text-xs sm:text-sm text-slate-600`). `text-slate-500` on the `#F3F5F4` page background is `4.34:1`, so the cue uses `text-slate-600` to meet `4.5:1`.
+- Beside each service title, a `36×36px` soft teal icon badge (`bg-[#EAF4F2] text-[#0F5C54] rounded-xl shrink-0`) anchors the row. Duration is a compact pill (`bg-[#F3F5F4] text-slate-700 text-xs font-medium px-2 py-0.5 rounded-full`).
+- Under `Choose your dentist`, the page shows `Select one dentist to continue.` (`text-xs sm:text-sm text-slate-600`).
+- Dentist cards keep the horizontal **Image (Left) | Text Detail (Right)** layout. The `20×20px` circular radio indicator sits at the top-right of the right text column.
+
+### Tactile interaction and radio semantics
+
+- Option cards use `cursor-pointer hover:shadow-[0_6px_20px_rgba(15,23,42,0.07)] active:scale-[0.99] transition` and `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2`.
+- The Step 1 and Step 2 card lists use `role="radiogroup"` with `aria-labelledby` pointing at the step heading.
+- Each option card uses `role="radio"` and `aria-checked={isSelected}`. Cards do not use `aria-pressed`.
+- Tapping a service card or a dentist card changes that card’s `aria-checked` from `"false"` to `"true"`.
+- These steps keep zero horizontal overflow from `320×568` through `1280×800` and report zero WCAG 2.1 AA axe violations.
 
 ## 3.1 Booking confirmation screen
 
@@ -121,7 +147,7 @@ axe-core is run with tags `wcag2a`, `wcag2aa`, `wcag21a`, and `wcag21aa`. Each l
 
 Order of work: this spec, then failing tests, then the fix, then CI.
 
-- Vitest covers header/drawer behavior, the booking stepper, the staff date bar, the Step 2 dentist option cards, and the booking confirmation card, plus existing unit tests.
-- Playwright (`@playwright/test`) plus `@axe-core/playwright` covers the routes and viewports in this spec, including the horizontal dentist card geometry and `aria-pressed` toggle on `/book` Step 2, and the confirmation view at `390×844` and `320×568`.
+- Vitest covers header/drawer behavior, the booking stepper, the staff date bar, the Step 1 service option cards, the Step 2 dentist option cards, and the booking confirmation card, plus existing unit tests.
+- Playwright (`@playwright/test`) plus `@axe-core/playwright` covers the routes and viewports in this spec, including radiogroup and `aria-checked` selection on `/book` Steps 1 and 2, the horizontal dentist card geometry, and the confirmation view at `390×844` and `320×568`.
 - E2E auth uses a disposable registered patient or runtime test secrets from the environment. Production secret values are never committed.
 - GitHub Actions runs lint, typecheck, Vitest, Playwright including axe-core WCAG 2.1 AA, and the production build. A failure in any of those blocks the pull request.

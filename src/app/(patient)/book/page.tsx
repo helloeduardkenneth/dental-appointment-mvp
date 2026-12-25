@@ -20,10 +20,10 @@ import {
   getDayOfWeekForClinicDate,
   isBrowserDifferentFromClinicTz,
 } from "@/lib/clinic-time";
-import { cn } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
 import { BookingStepper } from "@/components/booking-stepper";
 import { DentistOptionCard } from "@/components/dentist-option-card";
+import { ServiceOptionCard } from "@/components/service-option-card";
 import { PatientPhotoHeader } from "@/components/patient-photo-header";
 import { SlotGrid } from "@/components/slot-grid";
 import { useToast } from "@/components/toast-provider";
@@ -166,7 +166,8 @@ function BookWizardContent() {
             {step === 1 && (
               <Card className="bg-transparent shadow-none">
                 <CardHeader className="px-0 sm:px-0">
-                  <CardTitle>Choose a service</CardTitle>
+                  <CardTitle id="choose-service-heading">Choose a service</CardTitle>
+                  <p className="text-xs text-slate-600 sm:text-sm">Select one treatment to continue.</p>
                 </CardHeader>
                 <CardContent className="space-y-4 px-0 sm:px-0">
                   {servicesQuery.isLoading ? (
@@ -199,42 +200,27 @@ function BookWizardContent() {
                   ) : (
                     <div
                       role="radiogroup"
-                      aria-label="Dental services"
+                      aria-labelledby="choose-service-heading"
                       className="grid gap-3 sm:grid-cols-2"
                     >
                       {servicesQuery.data.map((svc) => {
                         const selected = svc.id === serviceId;
                         return (
-                          <button
+                          <ServiceOptionCard
                             key={svc.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            onClick={() => {
+                            name={svc.name}
+                            durationMin={svc.durationMin}
+                            description={svc.description}
+                            selected={selected}
+                            onSelect={() => {
                               setSelectedSlot(null);
                               updateParams({ service: svc.id });
                             }}
-                            onDoubleClick={() => {
+                            onConfirm={() => {
                               setSelectedSlot(null);
                               updateParams({ service: svc.id, step: "2" });
                             }}
-                            className={cn(
-                              "w-full min-w-0 rounded-2xl bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C54] focus-visible:ring-offset-2",
-                              selected
-                                ? "bg-[#F0F7F6] ring-2 ring-[#0F5C54]"
-                                : "bg-white"
-                            )}
-                          >
-                            <p className="font-semibold text-foreground">{svc.name}</p>
-                            <p className="mt-1 text-xs font-medium text-primary">
-                              {svc.durationMin} min
-                            </p>
-                            {svc.description && (
-                              <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">
-                                {svc.description}
-                              </p>
-                            )}
-                          </button>
+                          />
                         );
                       })}
                     </div>
@@ -258,7 +244,8 @@ function BookWizardContent() {
             {step === 2 && (
               <Card className="bg-transparent shadow-none">
                 <CardHeader className="px-0 sm:px-0">
-                  <CardTitle>Choose your dentist</CardTitle>
+                  <CardTitle id="choose-dentist-heading">Choose your dentist</CardTitle>
+                  <p className="text-xs text-slate-600 sm:text-sm">Select one dentist to continue.</p>
                 </CardHeader>
                 <CardContent className="space-y-4 px-0 sm:px-0">
                   {dentistsQuery.isLoading ? (
@@ -288,7 +275,11 @@ function BookWizardContent() {
                       No dentists are available for booking right now.
                     </p>
                   ) : (
-                    <div role="group" aria-label="Dentists" className="grid gap-3 sm:grid-cols-2">
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="choose-dentist-heading"
+                      className="grid gap-3 sm:grid-cols-2"
+                    >
                       {dentistsQuery.data.map((doc) => {
                         const selected = doc.id === dentistId;
                         return (
@@ -300,7 +291,7 @@ function BookWizardContent() {
                             selected={selected}
                             onSelect={() => {
                               setSelectedSlot(null);
-                              updateParams({ dentist: selected ? null : doc.id });
+                              updateParams({ dentist: doc.id });
                             }}
                             onConfirm={() => {
                               setSelectedSlot(null);
